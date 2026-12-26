@@ -1,6 +1,6 @@
 {
-  "name": "ccwrapped",
+  "name": "yearcompacted",
   "description": "An unofficial year in review for Claude Code.",
   "owner": { "name": "neur0xD" },
-  "plugins": [{ "name": "ccwrapped", "source": "./", "description": "Adds /ccwrapped:wrapped, a year in review built from your local history." }]
+  "plugins": [{ "name": "yearcompacted", "source": "./", "description": "Adds /yearcompacted:year-in-review, a year in review built from your local history." }]
 }

@@ -1,9 +1,9 @@
 {
-  "name": "ccwrapped",
+  "name": "yearcompacted",
   "version": "0.1.0",
   "description": "An unofficial year in review for Claude Code, built on your machine from your own history.",
   "author": { "name": "neur0xD" },
-  "homepage": "https://github.com/neur0xD/ccwrapped#readme",
-  "repository": "https://github.com/neur0xD/ccwrapped",
+  "homepage": "https://github.com/neur0xD/yearcompacted#readme",
+  "repository": "https://github.com/neur0xD/yearcompacted",
   "license": "MIT"
 }

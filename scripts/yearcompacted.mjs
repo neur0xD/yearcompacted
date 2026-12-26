@@ -8,9 +8,9 @@ import { parseArgs } from 'node:util';
 import { collect } from '../src/collect.mjs';
 import { renderPage, shareable } from '../src/page.mjs';
 
-const HELP = `ccwrapped: an unofficial year in review for Claude Code
+const HELP = `yearcompacted: an unofficial year in review for Claude Code
 
-Usage: ccwrapped [options]
+Usage: yearcompacted [options]
 
 Range (pick one; the default is this year, or last year during January)
   --year <yyyy>        One calendar year
@@ -18,7 +18,7 @@ Range (pick one; the default is this year, or last year during January)
   --all                Everything on this machine
 
 Output
-  --out <file>         Where to write the page (default: ~/ccwrapped/ccwrapped-<range>.html)
+  --out <file>         Where to write the page (default: ~/yearcompacted/yearcompacted-<range>.html)
   --share              Leave out project names, words, connectors and other private names
   --json               Print the stats as JSON instead of writing a page
   --no-open            Don't open the page when it's done
@@ -164,8 +164,8 @@ async function main() {
   } catch (e) {
     throw new RunError(`Can't read ${root}: ${e.code}`);
   }
-  const slug = `ccwrapped-${range.slug}${values.share ? '-share' : ''}`;
-  const output = values.json ? null : prepareOutput(values.out ?? path.join(os.homedir(), 'ccwrapped', `${slug}.html`));
+  const slug = `yearcompacted-${range.slug}${values.share ? '-share' : ''}`;
+  const output = values.json ? null : prepareOutput(values.out ?? path.join(os.homedir(), 'yearcompacted', `${slug}.html`));
 
   if (range.note) console.error(range.note);
   const started = Date.now();
@@ -209,7 +209,7 @@ async function main() {
 
 main().catch((e) => {
   if (e instanceof UsageError) {
-    console.error(`${e.message}\nRun ccwrapped --help to see the options.`);
+    console.error(`${e.message}\nRun yearcompacted --help to see the options.`);
     process.exitCode = 2;
   } else {
     console.error(e instanceof RunError ? e.message : e);

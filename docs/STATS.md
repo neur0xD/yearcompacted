@@ -132,7 +132,7 @@ The weights are a judgement call, not a measurement. They live in
 
 - Only transcripts still on this machine count.
 - The transcript format isn't a published interface. If Claude Code changes it, a number may
-  drop to zero until `ccwrapped` catches up.
+  drop to zero until `yearcompacted` catches up.
 - When Claude itself runs `claude -p` inside a session, the transcript doesn't say so, and that
   prompt counts as typed.
 - If you fork a fork, and the files' creation dates were lost in a restore or a move to another

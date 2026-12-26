@@ -12,7 +12,7 @@ npm test
 Try your change on your own history:
 
 ```bash
-node scripts/ccwrapped.mjs --days 7
+node scripts/yearcompacted.mjs --days 7
 ```
 
 ## Ground rules

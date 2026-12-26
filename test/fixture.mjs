@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-export const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ccwrapped-test-'));
+export const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'yearcompacted-test-'));
 const hex = (s) => crypto.createHash('sha1').update(s).digest('hex');
 export const uuid = (s) => hex(s).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
 

@@ -4,7 +4,7 @@ There is no build step and there are no dependencies.
 
 | File | Job |
 | --- | --- |
-| `scripts/ccwrapped.mjs` | The command: reads options, checks the output path, prints messages, opens the page |
+| `scripts/yearcompacted.mjs` | The command: reads options, checks the output path, prints messages, opens the page |
 | `src/files.mjs` | Finds transcripts, decides their order, reads them line by line |
 | `src/collect.mjs` | Goes through every record and builds the stats object |
 | `src/text.mjs` | Works out what a person typed, which words count, and what a shell command ran |
@@ -12,7 +12,7 @@ There is no build step and there are no dependencies.
 | `src/persona.mjs` | Picks the persona |
 | `src/page.mjs` | Cuts the stats down to what the page needs, applies `--share`, fills in the template |
 | `src/template.html` | The page: styles, slides and player |
-| `skills/wrapped/SKILL.md` | The plugin's slash command |
+| `skills/year-in-review/SKILL.md` | The plugin's slash command |
 | `.claude-plugin/` | Plugin and marketplace manifests |
 | `test/` | Tests, and a builder for made-up transcripts |
 

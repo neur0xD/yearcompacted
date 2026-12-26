@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Session, at, tempDir } from './fixture.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
-const script = path.join(repo, 'scripts', 'ccwrapped.mjs');
+const script = path.join(repo, 'scripts', 'yearcompacted.mjs');
 const year = new Date().getFullYear() - 1;
 
 function setup() {
@@ -22,21 +22,21 @@ function setup() {
   return { home, run };
 }
 
-test('writes a private page to ~/ccwrapped by default', () => {
+test('writes a private page to ~/yearcompacted by default', () => {
   const { home, run } = setup();
   const r = run('--year', String(year), '--no-open');
   assert.equal(r.code, 0, r.err);
-  const file = path.join(home, 'ccwrapped', `ccwrapped-${year}.html`);
+  const file = path.join(home, 'yearcompacted', `yearcompacted-${year}.html`);
   assert.ok(r.out.includes(file));
   if (process.platform !== 'win32') assert.equal(fs.statSync(file).mode & 0o777, 0o600);
-  assert.deepEqual(fs.readdirSync(home).sort(), ['.claude', 'ccwrapped']);
+  assert.deepEqual(fs.readdirSync(home).sort(), ['.claude', 'yearcompacted']);
 });
 
 test('--json prints clean JSON and writes nothing', () => {
   const { home, run } = setup();
   const r = run(`--year=${year}`, '--json');
   assert.equal(JSON.parse(r.out).totals.sessions, 1);
-  assert.ok(!fs.existsSync(path.join(home, 'ccwrapped')));
+  assert.ok(!fs.existsSync(path.join(home, 'yearcompacted')));
 });
 
 test('--out makes folders and expands ~', () => {

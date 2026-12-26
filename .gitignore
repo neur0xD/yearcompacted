@@ -4,6 +4,5 @@ node_modules/
 .claude/settings.local.json
 
 # Generated pages and stats hold private details. Never commit them.
-ccwrapped-*.html
-claude-wrapped-*.html
+yearcompacted-*.html
 *.stats.json

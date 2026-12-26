@@ -16,14 +16,14 @@ body:
     id: command
     attributes:
       label: The command you ran
-      placeholder: npx @neur0xd/ccwrapped --days 30
+      placeholder: npx yearcompacted --days 30
     validations:
       required: true
   - type: input
     id: versions
     attributes:
       label: Versions
-      description: The output of `ccwrapped --version` and `node --version`, and your operating system
+      description: The output of `yearcompacted --version` and `node --version`, and your operating system
     validations:
       required: true
   - type: checkboxes

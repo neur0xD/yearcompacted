@@ -1,10 +1,12 @@
-# ccwrapped
+# yearcompacted
 
 An unofficial year in review for Claude Code.
 
-`ccwrapped` reads the history Claude Code already keeps on your machine and turns it
+`yearcompacted` reads the history Claude Code already keeps on your machine and turns it
 into a story you tap through: when you work, your longest streak, your top projects,
 tools and models, how many tokens and lines went by, your word of the year, and a persona.
+
+The name: Claude Code *compacts* a long conversation into a short summary. This does it to your year.
 
 - **Runs on your machine.** It makes no network requests, and neither does the page.
 - **No dependencies.** One small Node.js script that writes one HTML file.
@@ -15,34 +17,34 @@ tools and models, how many tokens and lines went by, your word of the year, and 
 You need [Node.js](https://nodejs.org) 18.3 or newer.
 
 ```bash
-npx @neur0xd/ccwrapped
+npx yearcompacted
 ```
 
-It reads this year's history, writes `~/ccwrapped/ccwrapped-<year>.html` and opens it. A
+It reads this year's history, writes `~/yearcompacted/yearcompacted-<year>.html` and opens it. A
 large history takes a while: about 30 seconds for 14 GB on a recent Mac.
 
 To run it from a copy of this repository instead:
 
 ```bash
-node scripts/ccwrapped.mjs
+node scripts/yearcompacted.mjs
 ```
 
 ### In Claude Code
 
-`ccwrapped` is also a Claude Code plugin. Add it from inside Claude Code:
+`yearcompacted` is also a Claude Code plugin. Add it from inside Claude Code:
 
 ```text
-/plugin marketplace add neur0xD/ccwrapped
-/plugin install ccwrapped@ccwrapped
+/plugin marketplace add neur0xD/yearcompacted
+/plugin install yearcompacted@yearcompacted
 ```
 
-Then run `/ccwrapped:wrapped`, with any of the options below except `--json`, which would
-print private details into the conversation. The short form `/wrapped`
-works too if nothing else uses that name. The plugin also needs Node.js 18.3 or newer.
+Then run `/yearcompacted:year-in-review`, with any of the options below except `--json`, which
+would print private details into the conversation. The short form `/year-in-review` works too if
+nothing else uses that name. The plugin also needs Node.js 18.3 or newer.
 
 ## Before you start: how far back it can see
 
-**Claude Code deletes old transcripts, by default after 30 days.** `ccwrapped` can only
+**Claude Code deletes old transcripts, by default after 30 days.** `yearcompacted` can only
 count what is still there, so your first year in review may cover just the last month.
 The opening slide shows the dates it really covers. (Recent versions keep sessions from the
 Claude desktop app for longer.)
@@ -63,7 +65,7 @@ This can't bring back anything already deleted, and transcripts take up disk spa
 | `--days <n>` | The last `n` days, today included. |
 | `--all` | Everything on this machine. |
 | `--share` | Leave out private names. See [Sharing](#sharing). |
-| `--out <file>` | Where to write the page. The default is `~/ccwrapped/ccwrapped-<range>.html`. |
+| `--out <file>` | Where to write the page. The default is `~/yearcompacted/yearcompacted-<range>.html`. |
 | `--json` | Print the stats as JSON and write no page. |
 | `--no-open` | Don't open the page when it's done. |
 | `--dir <path>` | Transcripts to read. The default is `~/.claude/projects`, or `$CLAUDE_CONFIG_DIR/projects` if that is set. |
@@ -98,7 +100,7 @@ A normal page is meant for you. It can show:
 For a version to post or send, use `--share`:
 
 ```bash
-npx @neur0xd/ccwrapped --share
+npx yearcompacted --share
 ```
 
 That leaves out projects, words, connectors, connector tools, unfamiliar shell commands,
@@ -114,7 +116,7 @@ Two things worth knowing:
 - The word list drops anything that looks like a key, address, path or link, and a word must
   appear in at least three prompts across two sessions or days. A name or an ordinary word you
   repeat can still show up, so look before you share a normal page.
-- `ccwrapped` itself sends nothing anywhere. When you run it as a plugin, Claude sees the few
+- `yearcompacted` itself sends nothing anywhere. When you run it as a plugin, Claude sees the few
   lines it prints (totals, persona and file path), but not the page or your transcripts.
 
 ## Good to know about the numbers
@@ -142,7 +144,7 @@ Only this machine's history is read.
 
 **The page didn't open**: open the printed path yourself. On Linux, opening it needs `xdg-open`.
 
-Still stuck? [Open an issue](https://github.com/neur0xD/ccwrapped/issues), but **don't attach
+Still stuck? [Open an issue](https://github.com/neur0xD/yearcompacted/issues), but **don't attach
 your page, `--json` output or transcripts**. They hold private details.
 
 ## More documentation

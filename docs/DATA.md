@@ -1,10 +1,10 @@
 # The JSON output
 
-`--json` prints everything `ccwrapped` worked out, including details the page never shows,
+`--json` prints everything `yearcompacted` worked out, including details the page never shows,
 such as session titles. Treat it as private. With `--share`, private names are removed first.
 
 ```bash
-ccwrapped --json > my.stats.json
+yearcompacted --json > my.stats.json
 ```
 
 Times are in milliseconds, dates are `YYYY-MM-DD` in your time zone, and lists are sorted with

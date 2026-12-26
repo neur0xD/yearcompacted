@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <meta name="referrer" content="no-referrer">
-<title>ccwrapped: a year in review for Claude Code (unofficial)</title>
+<title>yearcompacted: a year in review for Claude Code (unofficial)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -121,7 +121,7 @@
   <button id="next" class="ctl" type="button" aria-label="Next slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 1 7 7-7 7-1.5-1.5L9 8 3.5 2.5z"/></svg></button>
   <div id="bars" aria-hidden="true"></div>
   <div id="slide" role="group" aria-roledescription="slide"></div>
-  <div id="foot">ccwrapped · unofficial</div>
+  <div id="foot">yearcompacted · unofficial</div>
 </main>
 <noscript><p>This page needs JavaScript to show its slides.</p></noscript>
 <script>
@@ -191,7 +191,7 @@ const slides = [
     const { label, first, last, partial } = D.range;
     const dates = !first ? '' : first === last ? `All from ${niceDate(first)}. ` : `From ${niceDate(first)} to ${niceDate(last)}. `;
     return `<div class="kicker">${esc(label)}</div>
-      <h1>Your time with Claude Code, <span class="accent">wrapped.</span></h1>
+      <h1>Your time with Claude Code, <span class="accent">compacted.</span></h1>
       <p>${dates}${partial ? 'That is as far back as the history on this machine goes. ' : ''}Tap to continue.</p>`;
   },
 
@@ -325,7 +325,7 @@ const slides = [
     <p>${esc(D.persona.blurb)}</p>`,
 
   // Nothing private goes on this one: it is the slide people post.
-  () => `<div class="kicker">${esc(D.range.label)} wrapped</div>
+  () => `<div class="kicker">${esc(D.range.label)} compacted</div>
     <div class="card">${summary.map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>
     <div class="btns"><button type="button" id="copy">Copy summary</button><button type="button" id="again">Watch again</button></div>`,
 ];
@@ -341,7 +341,7 @@ const summary = [
   D.tokens.total && ['Tokens', fmt(D.tokens.total)],
   T.linesWritten && ['Lines written', fmt(T.linesWritten)],
 ].filter(Boolean);
-const summaryText = `My year with Claude Code (${D.range.label})\n${summary.map((l) => l.join(': ')).join('\n')}\nMade with ccwrapped (unofficial)`
+const summaryText = `My year with Claude Code (${D.range.label})\n${summary.map((l) => l.join(': ')).join('\n')}\nMade with yearcompacted (unofficial)`
   .replace('My year with', /^\d{4}$/.test(D.range.label) ? 'My year with' : 'My time with');
 
 // ------------------------------------------------------------- player
