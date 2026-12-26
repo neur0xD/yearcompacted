@@ -1,7 +1,6 @@
 // Turns the full stats object into what the page needs, and nothing more.
 // Whatever is embedded can be read by anyone who gets the file, shown on a slide or not.
 import fs from 'node:fs';
-import { KNOWN_COMMANDS, KNOWN_TOOLS, isKnownModel } from './known.mjs';
 
 const TEMPLATE = new URL('./template.html', import.meta.url);
 
@@ -15,9 +14,7 @@ export function shareable(data) {
     mcpServers: [],
     skills: [],
     slash: [],
-    tools: data.tools.filter((t) => !t.mcp && KNOWN_TOOLS.has(t.name)),
-    bash: data.bash.filter((b) => KNOWN_COMMANDS.has(b.name)),
-    models: data.models.filter((m) => isKnownModel(m.name)),
+    ...data.known,
     latestNight: null,
     longestSession: data.longestSession && { ...data.longestSession, project: null, title: null },
   };
@@ -28,6 +25,7 @@ export function pageData(data) {
   const pick = (o, ...keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
   return {
     range: data.range,
+    shared: Boolean(data.shared),
     totals: pick(
       t, 'sessions', 'prompts', 'activeDays', 'activeMs', 'agentMs', 'assistantMessages', 'toolCalls',
       'toolErrors', 'thinkingBlocks', 'linesWritten', 'filesEdited', 'filesRead', 'commits', 'webLookups',
@@ -35,11 +33,11 @@ export function pageData(data) {
     ),
     tokens: data.tokens,
     models: data.models.slice(0, 4).map((m) => pick(m, 'name', 'messages')),
-    topModel: data.models.find((m) => isKnownModel(m.name))?.name ?? null,
+    topModel: data.known.models[0]?.name ?? null,
     modelCount: data.modelCount,
     modelMessages: data.modelMessages,
     tools: data.tools.slice(0, 5).map((x) => pick(x, 'name', 'count')),
-    topBuiltinTool: data.topBuiltinTool,
+    topBuiltinTool: data.known.tools[0]?.name ?? null,
     mcpServers: data.mcpServers.slice(0, 5).map((x) => x.name),
     // These two slides are left out when the list is short, so the list is too.
     bash: data.bash.length >= 3 ? data.bash.slice(0, 5) : [],

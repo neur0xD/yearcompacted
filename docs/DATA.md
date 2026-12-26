@@ -21,9 +21,9 @@ the highest first. [STATS.md](STATS.md) explains what each number means.
 | `models` | array | Up to 6 × `{ name, messages, output }`, with full model ids |
 | `modelCount`, `modelMessages` | number | Models used, and responses from all of them |
 | `tools` | array | Up to 12 × `{ name, count, mcp }`; `mcp` is true for connector tools |
-| `topBuiltinTool` | string or null | The most used built-in tool |
 | `mcpServers` | array | Up to 6 × `{ name, count }` |
 | `bash` | array | Up to 8 × `{ name, count }` |
+| `known` | object | `tools`, `bash` and `models` again, with only well-known names. `--share` uses these |
 | `slash`, `skills` | array | Up to 6 × `{ name, count }`; not on the page |
 | `languages` | array | Up to 8 × `{ ext, count }`, where `count` is lines; `(other)` covers uncommon types |
 | `projects` | array | Up to 8 × `{ name, prompts, sessions, activeMs, tokens }` |

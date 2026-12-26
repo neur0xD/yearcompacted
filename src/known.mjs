@@ -5,9 +5,9 @@ const list = (s) => new Set(s.trim().split(/\s+/));
 
 export const KNOWN_TOOLS = list(`
   Agent AskUserQuestion Bash BashOutput CronCreate CronDelete CronList Edit EnterPlanMode EnterWorktree ExitPlanMode
-  ExitWorktree Glob Grep KillBash KillShell ListMcpResourcesTool LS LSP Monitor MultiEdit NotebookEdit NotebookRead
-  PowerShell Read ReadMcpResourceTool ReportFindings ScheduleWakeup SendMessage SendUserFile Skill SlashCommand
-  StructuredOutput Task TaskCreate TaskGet TaskList TaskOutput TaskStop TaskUpdate TodoRead TodoWrite ToolSearch
+  ExitWorktree Glob Grep KillBash KillShell ListAgents ListMcpResourcesTool ListPlugins ListSkills LS LSP Monitor MultiEdit NotebookEdit NotebookRead
+  PowerShell PushNotification Read ReadMcpResourceDirTool ReadMcpResourceTool RemoteTrigger ReportFindings ScheduleWakeup SearchPlugins SearchSkills SendMessage SendUserFile Skill SlashCommand
+  StructuredOutput Task TaskCreate TaskGet TaskList TaskOutput TaskStop TaskUpdate TeamCreate TeamDelete TodoRead TodoWrite ToolSearch
   WebFetch WebSearch Workflow Write`);
 
 export const KNOWN_COMMANDS = list(`
@@ -31,6 +31,10 @@ export function fileType(file) {
   const ext = file.match(/\.[^./\\]+$/)?.[0].toLowerCase();
   return KNOWN_TYPES.has(ext) ? ext : OTHER_TYPE;
 }
+
+// Bedrock and Google Cloud write the same models as "us.anthropic.claude-…-v1:0" and "claude-…@20250929".
+export const modelId = (id) =>
+  id.replace(/^(?:[a-z]{2,6}\.)?anthropic\.(?=claude-)/, '').replace(/^(claude-.*?)-v\d(?::\d)?$/, '$1').replace(/^(claude-.*)@(\d{8})$/, '$1-$2');
 
 export const isKnownModel = (id) =>
   /^claude-(?:(?:opus|sonnet|haiku|fable|mythos|instant)|\d(?:-\d)?-(?:opus|sonnet|haiku|instant)|\d(?=-|\.|$))(?:[-.]\d{1,8})*(?:-latest)?(?:\[\w{1,4}\])?$/.test(id);

@@ -80,9 +80,24 @@ test('--share and the summary drop unknown models, tools and file types', async 
   s.tool(at('2026-05-01'), 'Write', { file_path: '/w/.env.acmecorp', content: 'x' }).write(root);
   const data = await collect({ root, ...RANGE });
   assert.doesNotMatch(openPage(renderPage(data)).summary, /acme/i);
-  assert.match(openPage(renderPage(data)).summary, /Top tool: Write\nTop model: Opus 5\.5/);
+  assert.match(openPage(renderPage(data)).summary, /Top built-in tool: Write\nTop Claude model: Opus 5\.5/);
   assert.doesNotMatch(renderPage(shareable(data)), /acme/i);
   assert.doesNotMatch(JSON.stringify(shareable(data)), /acme/i);
+});
+
+test('--share keeps common names that private ones outrank, and says so', async () => {
+  const root = tempDir();
+  const s = new Session('a').prompt(at('2026-05-01'), 'hi');
+  for (let i = 0; i < 9; i++) for (let n = 0; n < 2; n++) s.tool(at('2026-05-01'), 'Bash', { command: `./acme${'abcdefghi'[i]}.sh` });
+  for (const command of ['git status', 'npm test', 'ls']) s.tool(at('2026-05-01'), 'Bash', { command });
+  for (let i = 0; i < 40; i++) s.tool(at('2026-05-01'), 'mcp__acme__pay', {});
+  s.write(root);
+  const data = shareable(await collect({ root, ...RANGE }));
+  assert.deepEqual(data.bash.map((b) => b.name).sort(), ['git', 'ls', 'npm']);
+  const { text } = openPage(renderPage(data));
+  assert.match(text, /The common command on repeat/);
+  assert.match(text, /Among built-in tools, Claude reached for Bash the most/);
+  assert.doesNotMatch(text, /acme/);
 });
 
 test('lists too short for a slide are not in the page either', async () => {

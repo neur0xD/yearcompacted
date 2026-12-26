@@ -60,10 +60,32 @@ const STOP = new Set(
   это как что для или так его еще ещё если меня надо можно`.split(/\s+/),
 );
 
-// Words that announce a secret. What follows them is skipped, up to the end of the clause.
-const CREDENTIAL_LABEL =
-  /^(?:passwords?|passwd|passphrases?|passcodes?|pwd?|secrets?|tokens?|credentials?|creds|apikeys?|pin|login|username|passwort|kennwort|contraseña|passe|senha|пароль|пароля)$/i;
-const SKIP_AFTER_LABEL = 5;
+// A line that names a secret is skipped whole, because the secret can stand anywhere in it.
+// Words that are also everyday work, such as "login page", only count when a value follows.
+const whole = (list) => String.raw`(?<!\p{L})(?:${list})(?!\p{L})`;
+const SECRET =
+  whole(String.raw`pass ?words?|passwd|pass ?phrases?|pass ?codes?|pass ?keys?|pwd?|secrets?|credentials?|creds|(?:api|access|private|signing|encryption|license|ssh) ?keys?|passwort|kennwort|contraseñas?|mot de passe|senhas?|парол[ьяюией]+`) +
+    '|密码|密碼|口令|密钥|密鑰|パスワード|暗証番号|비밀번호|รหัสผ่าน';
+const LABEL = 'tokens?|log ?in|user ?names?|pin';
+const ASSIGNED = new RegExp(
+  `${whole(LABEL)}(?: (?:for|to|of|on|in|at) [^:=]*)?(?: ?[:=]| (?:is|are|was) )|${whole('pass|user|key')} ?[:=]|${whole('pass')} is `,
+  'iu',
+);
+const VALUE_NEXT = new RegExp(`(?:${SECRET}|${whole(LABEL)})[ .:=]*$`, 'iu');
+const NAMES_SECRET = new RegExp(SECRET, 'iu');
+
+function* harmlessLines(text) {
+  let skipNext = false;
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    // "accessToken", "access_token" and "user/password" are read as separate words.
+    const plain = line.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').replace(/[^\p{L}\p{M}\p{N}:=.]+/gu, ' ').trimEnd();
+    const skip = skipNext || NAMES_SECRET.test(plain) || ASSIGNED.test(plain);
+    // The value can also be on the line below.
+    skipNext = VALUE_NEXT.test(plain);
+    if (!skip) yield line;
+  }
+}
 
 // Scripts written without spaces need a segmenter to find their words.
 const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
@@ -78,25 +100,13 @@ let segmenter = null;
 // path, link or key is dropped whole, so its pieces never reach the word list.
 export function promptWords(text) {
   const out = new Set();
-  const body = text
-    .slice(0, 4000)
-    .replace(/```[\s\S]*?(?:```|$)/g, ' ')
-    .replace(/`[^`\n]*`/g, ' ')
-    .replace(/\bapi[ -]keys?\b/gi, 'apikey');
-  let skip = 0;
+  const prose = text.slice(0, 4000).replace(/```[\s\S]*?(?:```|$)/g, ' ');
+  const body = [...harmlessLines(prose)].join('\n').replace(/`[^`\n]*`/g, ' ');
   for (const token of body.split(/\s+/)) {
     if (!token) continue;
     const bare = token
       .replace(/^[("'“‘[*¿¡«„]+/u, '')
       .replace(/[)"'”’\].,!?;:…*»。，！？、]+$/u, '');
-    if (CREDENTIAL_LABEL.test(bare)) {
-      skip = SKIP_AFTER_LABEL;
-      continue;
-    }
-    if (skip > 0) {
-      skip = /[.,!?;]["')\]]*$/.test(token) ? 0 : skip - 1;
-      continue;
-    }
     if (NO_SPACES.test(bare)) {
       segmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' });
       for (const { segment } of segmenter.segment(bare)) {
@@ -118,16 +128,28 @@ export function promptWords(text) {
 
 // Each alternative below starts differently from the others, so long commands can't make
 // these patterns backtrack. test/text.test.mjs guards that.
-const VALUE = String.raw`(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s"'\\$()&|;${'`'}]|\$(?!\())*`;
-const PATH_ARG = String.raw`(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s"'\\;&|])+`;
+const SUBSHELL = String.raw`\$\([^()"'${'`'}]*\)`; // a simple one; anything deeper isn't worth guessing at
+const CHUNK = String.raw`(?:"(?:\\.|${SUBSHELL}|\$(?!\()|[^"\\$${'`'}])*"|'[^']*'|\\.|${SUBSHELL}|\$(?!\()|[^\s"'\\$()&|;${'`'}])`;
+const VALUE = `${CHUNK}*`;
+const ARG = `${CHUNK}+`;
+const NEXT = String.raw`[ \t]*(?:&&|;|\n)\s*`;
+// The end of a set-up command: "2>/dev/null || exit 1 &&"
+const DONE = String.raw`(?:[ \t]+\d?>>?&?${VALUE})*(?:[ \t]*\|\|[ \t]*(?:exit|return|true)(?:[ \t]+\d+)?)?${NEXT}`;
+const SUDO_OPTION = String.raw`(?:-[ABbEeHiKklnPSsv]*[ugCDhpRrTt]|--(?:user|group|chdir|host|prompt))`;
+const TIMEOUT_OPTION = '(?:-[ks]|--signal|--kill-after)';
 const PREFIXES = [
   /^#[^\n]*(?:\n\s*|$)/,
   /^[({]\s*/,
-  new RegExp(String.raw`^cd(?:[ \t]+${PATH_ARG})?[ \t]*(?:&&|;|\n)\s*`),
+  new RegExp(String.raw`^cd(?:[ \t]+${ARG})?${DONE}`),
+  new RegExp(String.raw`^(?:source|\.)(?:[ \t]+${ARG})+?${DONE}`),
+  new RegExp(String.raw`^export(?:[ \t]+\w+(?:=${VALUE})?)+${NEXT}`),
+  new RegExp(String.raw`^set(?:[ \t]+[-+\w]+)+${NEXT}`),
   new RegExp(String.raw`^(?:\w+=${VALUE}(?:[ \t]*(?:&&|;)\s*|\s+|$))+`),
-  /^sudo\s+(?:(?:-[ugCDhpRrTt]|--(?:user|group|chdir|host|prompt))\s+\S+\s+|(?!(?:-[ugCDhpRrTt]|--(?:user|group|chdir|host|prompt))\s)-\S+\s+)*/,
-  /^timeout\s+(?:-[ks]\s+\S+\s+|(?!-[ks]\s)-\S+\s+)*\d\S*\s+/,
-  /^(?:time|nohup|env|command|exec)\s+/,
+  new RegExp(String.raw`^sudo\s+(?:${SUDO_OPTION}\s+${ARG}\s+|(?!${SUDO_OPTION}\s)-\S+\s+)*`),
+  new RegExp(String.raw`^timeout\s+(?:${TIMEOUT_OPTION}\s+\S+\s+|(?!${TIMEOUT_OPTION}\s)-\S+\s+)*(?:\d\S*|"?\$\{?\w+\}?"?)\s+`),
+  /^env\s+(?:-u\s+\w+\s+|-i\s+)*/,
+  /^time\s+(?:-p\s+)?/,
+  /^(?:nohup|command|exec)\s+/,
 ];
 const SHELL_WORDS = new Set(
   'cd for while until if case do then else fi done function export set unset source declare local return exit'.split(' '),

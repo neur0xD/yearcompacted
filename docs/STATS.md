@@ -18,7 +18,8 @@ the fork gets only what was new.
 
 **Scripted runs.** Prompts sent by `claude -p` or the Agent SDK have an entry point that starts
 with `sdk-`. They aren't counted, because nobody typed them. A session with only such prompts
-adds its tokens, tool calls and lines, but not its time, and isn't counted as a session. Some
+adds its tokens, tool calls and lines, but not its time or subagents, and isn't counted as a
+session. Some
 third-party apps built on the Agent SDK look the same. If you use one, add `--include-scripted`.
 
 ## Headline numbers
@@ -56,7 +57,7 @@ Projects are ranked by prompts, then by time.
 | Top tools | Calls by tool. Connector tools are listed by their short name. |
 | Errors | Tool calls that came back with an error. |
 | Connectors | Calls by connector (MCP server). Connectors named only by a generated id are left out. |
-| Shell commands | The first program in each Bash or PowerShell call, after skipping `cd`, comments, variable settings, `sudo`, `timeout` and similar. The rest of a chain or pipe isn't counted. |
+| Shell commands | The first program in each Bash or PowerShell call, after skipping `cd`, `source`, `export`, comments, variable settings, `sudo`, `timeout` and similar. Calls too tangled to read safely are left out. The rest of a chain or pipe isn't counted. |
 | Times git commit ran | Shell calls that include `git commit` and didn't return an error. Several commits in one call count once. |
 | Web visits | Web searches plus page fetches. |
 
@@ -98,8 +99,12 @@ A word counts once per prompt, and is listed only if it appears in at least thre
 across two sessions or days. The slide needs five such words.
 
 Left out are common words in several languages, pasted blocks, code, and any token that looks
-like a link, path, address, identifier or key. After a label such as "password" or "token", up
-to five words are skipped, or fewer if the clause ends. Only the first 4,000 characters of a
+like a link, path, address, identifier or key. A line that mentions a password,
+secret, key or similar is skipped whole, and so is one that gives a value for a token, login,
+username or PIN, such as "the token is …". If the value could be on the next line, that line is
+skipped too. These checks know common words in a few languages, so they are a safety net and not
+a guarantee: look at your words before you send anyone a page made without `--share`.
+Only the first 4,000 characters of a
 prompt are read.
 
 "Please or thanks" is the number of prompts with either. It only knows the English words.

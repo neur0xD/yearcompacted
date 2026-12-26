@@ -101,9 +101,8 @@ function prepareOutput(file) {
   try {
     const existing = fs.statSync(out, { throwIfNoEntry: false });
     if (existing?.isDirectory()) throw new Error('that is a folder, not a file');
-    if (existing) fs.accessSync(out, fs.constants.W_OK);
-    fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.accessSync(path.dirname(out), fs.constants.W_OK);
+    if (!existing) fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.accessSync(existing ? out : path.dirname(out), fs.constants.W_OK);
   } catch (e) {
     throw fail(e.code ?? e.message);
   }
@@ -159,6 +158,11 @@ async function main() {
   const root = path.resolve(expandHome(values.dir ?? path.join(config, 'projects')));
   if (!isFolder(root)) {
     throw new RunError(`No Claude Code history found at ${root}\nIf yours is somewhere else, pass --dir <path>.`);
+  }
+  try {
+    fs.readdirSync(root);
+  } catch (e) {
+    throw new RunError(`Can't read ${root}: ${e.code}`);
   }
   const slug = `ccwrapped-${range.slug}${values.share ? '-share' : ''}`;
   const output = values.json ? null : prepareOutput(values.out ?? path.join(os.homedir(), 'ccwrapped', `${slug}.html`));

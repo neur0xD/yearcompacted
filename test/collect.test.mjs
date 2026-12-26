@@ -113,6 +113,14 @@ test('typed and scripted prompts in one session', async () => {
   assert.deepEqual([d.totals.sessions, d.totals.scriptedRuns, d.totals.prompts, d.latestNight], [2, 0, 2, null]);
 });
 
+test('scripted runs: no subagents, but their history counts as history', async () => {
+  const root = tempDir();
+  new Session('a', { entrypoint: 'sdk-cli' }).prompt(at('2026-01-02'), 'cron').tool(at('2026-01-02'), 'Agent', {}).write(root);
+  new Session('b').prompt(at('2026-04-01'), 'typed').write(root);
+  const d = await run(root);
+  assert.deepEqual([d.totals.scriptedRuns, d.totals.subagents, d.range.partial], [1, 0, false]);
+});
+
 test('a file still counts as edited when only one of two edits fails', async () => {
   const root = tempDir();
   const ts = at('2026-03-02');
@@ -168,7 +176,7 @@ test('project names', async () => {
 
 test('words need repetition, and private-looking tokens never appear', async () => {
   const root = tempDir();
-  const text = 'the password is hunterhorse, mail jane.doe@acmecorp.com about parser key sk-ant-api03-abcdefghijkl';
+  const text = 'the password is hunterhorse\nmail jane.doe@acmecorp.com about parser key sk-ant-api03-abcdefghijkl';
   new Session('a').prompt(at('2026-03-02'), text).prompt(at('2026-03-03'), text).prompt(at('2026-03-03'), 'oneday oneday').write(root);
   new Session('b').prompt(at('2026-03-04'), text).write(root);
   const d = await run(root);

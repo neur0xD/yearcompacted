@@ -72,7 +72,8 @@ This can't bring back anything already deleted, and transcripts take up disk spa
 | `-v`, `--version` | Show the version. |
 
 Pick one of `--year`, `--days` and `--all`. The exit code is 0 when it worked, 1 when there
-was nothing to show or a file couldn't be read or written, and 2 for a mistake in the options.
+was nothing to show, the history couldn't be opened or the page couldn't be written, and 2 for a
+mistake in the options. A single transcript that can't be read is skipped with a message.
 
 ## Using the page
 

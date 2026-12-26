@@ -3,7 +3,7 @@
 import os from 'node:os';
 import { listTranscripts, readLines, resolveRoot } from './files.mjs';
 import { persona } from './persona.mjs';
-import { KNOWN_TOOLS, fileType } from './known.mjs';
+import { KNOWN_COMMANDS, KNOWN_TOOLS, fileType, isKnownModel, modelId } from './known.mjs';
 import { isGitCommit, isHome, lastSegment, projectRoot, promptWords, readPrompt, shellCommand } from './text.mjs';
 
 const IDLE_GAP_MS = 5 * 60 * 1000; // longer gaps don't count as active time
@@ -69,6 +69,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
   let bytes = 0;
   let skipped = unreadable;
   let older = false; // is there anything from before the range?
+  let earliest = Infinity; // the first record in the range, typed or not
 
   function addPrompt(p, ts, s) {
     if (p.kind === 'interrupt') {
@@ -108,7 +109,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
     }
   }
 
-  function addToolUse(b, pending) {
+  function addToolUse(b, pending, scripted) {
     t.toolCalls++;
     const name = typeof b.name === 'string' && b.name ? b.name : 'unknown';
     const input = isObject(b.input) ? b.input : {};
@@ -145,7 +146,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
       });
     } else if (name === 'Read') {
       if (typeof input.file_path === 'string') filesRead.add(input.file_path);
-    } else if (name === 'Agent' || name === 'Task') t.subagentsSpawned++;
+    } else if (name === 'Agent' || name === 'Task') t.subagentsSpawned += scripted ? 0 : 1;
     else if (name === 'WebSearch' || name === 'WebFetch') t.webLookups++;
     else if (name === 'Skill' && typeof input.skill === 'string') bump(skills, input.skill);
   }
@@ -160,6 +161,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
     const ts = Date.parse(d.timestamp);
     if (ts < fromMs) older = true;
     if (!(ts >= fromMs && ts < toMs)) return;
+    earliest = Math.min(earliest, ts);
     if (d.uuid) {
       if (seenRecords.has(d.uuid)) return;
       seenRecords.add(d.uuid);
@@ -168,6 +170,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
     // `claude -p` and SDK scripts: the work counts, but nobody typed the prompt.
     const scripted = !includeScripted && /^sdk-/.test(d.entrypoint ?? '');
     if (scripted) s.scripted = true;
+    else if (d.entrypoint) s.typed = true;
     if (s.cwd === null && typeof d.cwd === 'string' && d.cwd) s.cwd = d.cwd;
     if (s.last !== null && ts > s.last && ts - s.last < IDLE_GAP_MS) s.activeMs += ts - s.last;
     if (s.first === null || ts < s.first) s.first = ts;
@@ -189,7 +192,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
       s.messages.set(id, { usage: isObject(msg.usage) ? msg.usage : prev?.usage, model: msg.model });
       for (const b of Array.isArray(msg.content) ? msg.content : []) {
         if (b?.type === 'thinking') t.thinkingBlocks++;
-        else if (b?.type === 'tool_use') addToolUse(b, s.pending);
+        else if (b?.type === 'tool_use') addToolUse(b, s.pending, scripted);
       }
       return;
     }
@@ -233,7 +236,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
     bytes += f.size;
 
     const s = {
-      index: i, cwd: null, title: null, scripted: false, prompts: 0, activeMs: 0, tokens: 0,
+      index: i, cwd: null, title: null, scripted: false, typed: false, prompts: 0, activeMs: 0, tokens: 0,
       first: null, last: null, messages: new Map(), pending: new Map(),
     };
     try {
@@ -266,10 +269,11 @@ export async function collect({ root, from, to, label, includeScripted = false, 
       tokens.cacheWrite += cacheWrite;
       s.tokens += input + output + cacheRead + cacheWrite;
       if (typeof model !== 'string' || !model) continue;
-      const m = models.get(model) ?? { name: model, messages: 0, output: 0 };
+      const name = modelId(model);
+      const m = models.get(name) ?? { name, messages: 0, output: 0 };
       m.messages++;
       m.output += output;
-      models.set(model, m);
+      models.set(name, m);
     }
 
     if (s.first === null) continue; // nothing new in range
@@ -280,7 +284,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
       projects.set(dir, (p = { dir, name, prompts: 0, sessions: 0, activeMs: 0, tokens: 0 }));
     }
     p.tokens += s.tokens;
-    if (s.scripted && !s.prompts) {
+    if (s.scripted && (f.main ? !s.prompts : !s.typed)) {
       if (f.main) t.scriptedRuns++;
       continue;
     }
@@ -307,6 +311,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
   nameApart(used, home);
   const active = [...days.entries()].sort(([a], [b]) => (a < b ? -1 : 1));
   const allModels = [...models.values()].sort((a, b) => b.messages - a.messages);
+  const knownOnly = (map, names) => new Map([...map].filter(([name]) => names.has(name)));
   const rankedTools = [
     ...top(tools, 12).map((x) => ({ ...x, mcp: false })),
     ...top(mcpTools, 12).map((x) => ({ ...x, mcp: true })),
@@ -319,7 +324,7 @@ export async function collect({ root, from, to, label, includeScripted = false, 
       first: Number.isFinite(firstTs) ? dayKey(firstTs) : null,
       last: Number.isFinite(lastTs) ? dayKey(lastTs) : null,
       // Starting well into the range with nothing older on disk usually means a clean-up.
-      partial: Boolean(from) && !older && Number.isFinite(firstTs) && firstTs - fromMs > 31 * 864e5,
+      partial: Boolean(from) && !older && earliest - fromMs > 31 * 864e5 && Number.isFinite(firstTs) && dayKey(firstTs) === dayKey(earliest),
     },
     totals: {
       ...t,
@@ -337,9 +342,14 @@ export async function collect({ root, from, to, label, includeScripted = false, 
     modelCount: allModels.length,
     modelMessages: allModels.reduce((a, m) => a + m.messages, 0),
     tools: rankedTools.slice(0, 12),
-    topBuiltinTool: top(tools, Infinity).find((x) => KNOWN_TOOLS.has(x.name))?.name ?? null,
     mcpServers: top(mcpServers, 6),
     bash: top(bash, 8),
+    // The same lists with only names that can't identify anyone, for --share and the summary.
+    known: {
+      tools: top(knownOnly(tools, KNOWN_TOOLS), 12).map((x) => ({ ...x, mcp: false })),
+      bash: top(knownOnly(bash, KNOWN_COMMANDS), 8),
+      models: allModels.filter((m) => isKnownModel(m.name)).slice(0, 6),
+    },
     slash: top(slash, 6),
     skills: top(skills, 6),
     languages: top(langs, 8, 'ext'),
