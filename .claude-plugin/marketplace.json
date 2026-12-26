@@ -1,0 +1,6 @@
+{
+  "name": "ccwrapped",
+  "description": "An unofficial year in review for Claude Code.",
+  "owner": { "name": "neur0xD" },
+  "plugins": [{ "name": "ccwrapped", "source": "./", "description": "Adds /ccwrapped:wrapped, a year in review built from your local history." }]
+}

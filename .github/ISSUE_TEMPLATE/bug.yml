@@ -1,0 +1,35 @@
+name: Something is wrong
+description: A crash, a wrong number or a broken page
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't attach your page, `--json` output or transcripts.** They hold private details,
+        and issues are public. Describe the problem with made-up names instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: The command you ran
+      placeholder: npx @neur0xd/ccwrapped --days 30
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The output of `ccwrapped --version` and `node --version`, and your operating system
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Privacy
+      options:
+        - label: I haven't included private details from my history.
+          required: true

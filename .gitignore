@@ -1,0 +1,9 @@
+node_modules/
+*.tgz
+.DS_Store
+.claude/settings.local.json
+
+# Generated pages and stats hold private details. Never commit them.
+ccwrapped-*.html
+claude-wrapped-*.html
+*.stats.json

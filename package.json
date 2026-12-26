@@ -1,0 +1,17 @@
+{
+  "name": "@neur0xd/ccwrapped",
+  "version": "0.1.0",
+  "description": "An unofficial year in review for Claude Code, built on your machine from your own history.",
+  "keywords": ["claude-code", "year-in-review", "recap", "stats", "cli"],
+  "license": "MIT",
+  "author": "neur0xD",
+  "homepage": "https://github.com/neur0xD/ccwrapped#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/neur0xD/ccwrapped.git" },
+  "bugs": "https://github.com/neur0xD/ccwrapped/issues",
+  "type": "module",
+  "bin": { "ccwrapped": "scripts/ccwrapped.mjs" },
+  "files": ["scripts", "src", "skills", ".claude-plugin", "docs"],
+  "engines": { "node": ">=18.3" },
+  "scripts": { "test": "node --test" },
+  "publishConfig": { "access": "public" }
+}
