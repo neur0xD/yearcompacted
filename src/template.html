@@ -42,6 +42,7 @@
     overflow: hidden auto; scrollbar-width: none;
   }
   #slide::-webkit-scrollbar { display: none; }
+  #slide:focus { outline: none; }
   #slide > * { flex-shrink: 0; opacity: 0; transform: translateY(18px); animation: rise .6s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i, 0) * 110ms + 80ms); }
   @keyframes rise { to { opacity: 1; transform: none; } }
 
@@ -120,7 +121,7 @@
   <button id="prev" class="ctl" type="button" aria-label="Previous slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 1 4 8l7 7 1.5-1.5L7 8l5.5-5.5z"/></svg></button>
   <button id="next" class="ctl" type="button" aria-label="Next slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 1 7 7-7 7-1.5-1.5L9 8 3.5 2.5z"/></svg></button>
   <div id="bars" aria-hidden="true"></div>
-  <div id="slide" role="group" aria-roledescription="slide"></div>
+  <div id="slide" role="group" aria-roledescription="slide" tabindex="-1"></div>
   <div id="foot">yearcompacted · unofficial</div>
 </main>
 <noscript><p>This page needs JavaScript to show its slides.</p></noscript>
@@ -372,8 +373,9 @@ function show(i, auto = false) {
   [...bars.children].forEach((b, n) => { b.firstChild.style.width = n < idx ? '100%' : '0'; });
   $('prev').disabled = idx === 0;
   $('next').disabled = pauseBtn.disabled = idx === built.length - 1;
-  // Keep keyboard focus on something that still works.
-  if (document.activeElement?.disabled) (idx === 0 ? $('next') : $('copy')).focus({ preventScroll: true });
+  // Keep keyboard focus on something that still works. At the end that is the slide and not its
+  // first button, or one more press of Space would copy the summary unasked.
+  if (document.activeElement?.disabled) (idx === 0 ? $('next') : slideEl).focus({ preventScroll: true });
   if (!calm) slideEl.querySelectorAll('[data-count]').forEach(countUp);
 }
 function countUp(el) {
@@ -407,6 +409,7 @@ async function copySummary(btn) {
     ok = true;
   } catch {
     // No clipboard access here, so fall back to the older way.
+    const focused = document.activeElement;
     const area = document.createElement('textarea');
     area.value = summaryText;
     area.style.cssText = 'position:fixed;opacity:0';
@@ -414,7 +417,7 @@ async function copySummary(btn) {
     area.select();
     ok = document.execCommand('copy');
     area.remove();
-    btn.focus();
+    focused?.focus({ preventScroll: true });
   }
   btn.textContent = ok ? 'Copied' : "Couldn't copy";
 }

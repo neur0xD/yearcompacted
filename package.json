@@ -10,8 +10,12 @@
   "bugs": "https://github.com/neur0xD/yearcompacted/issues",
   "type": "module",
   "bin": { "yearcompacted": "scripts/yearcompacted.mjs" },
-  "files": ["scripts", "src", "skills", ".claude-plugin", "docs"],
+  "files": ["scripts", "src", "skills", ".claude-plugin", "docs/*.md"],
   "engines": { "node": ">=18.3" },
-  "scripts": { "test": "node --test" },
+  "scripts": {
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-exclude=test/** --test-coverage-lines=95 --test-coverage-branches=85",
+    "screenshots": "node dev/screenshots.mjs"
+  },
   "publishConfig": { "access": "public" }
 }

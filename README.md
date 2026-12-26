@@ -8,6 +8,19 @@ tools and models, how many tokens and lines went by, your word of the year, and 
 
 The name: Claude Code *compacts* a long conversation into a short summary. This does it to your year.
 
+<p align="center">
+  <img src="docs/images/start.webp" width="24%" alt="Opening slide: Your time with Claude Code, compacted">
+  <img src="docs/images/numbers.webp" width="24%" alt="Headline numbers: sessions, prompts, active days and hours">
+  <img src="docs/images/rhythm.webp" width="24%" alt="A bar chart of prompts by hour of the day">
+  <img src="docs/images/streak.webp" width="24%" alt="Longest streak, with a calendar of active days">
+  <img src="docs/images/projects.webp" width="24%" alt="Top projects, ranked by prompts">
+  <img src="docs/images/words.webp" width="24%" alt="Your most used words">
+  <img src="docs/images/persona.webp" width="24%" alt="Your persona: The Streak Keeper">
+  <img src="docs/images/summary.webp" width="24%" alt="Summary card with a Copy summary button">
+</p>
+
+*Made-up data. Yours stays on your machine.*
+
 - **Runs on your machine.** It makes no network requests, and neither does the page.
 - **No dependencies.** One small Node.js script that writes one HTML file.
 - **Made to be shared.** `--share` leaves out project names, your words and other private names.

@@ -14,7 +14,8 @@ There is no build step and there are no dependencies.
 | `src/template.html` | The page: styles, slides and player |
 | `skills/year-in-review/SKILL.md` | The plugin's slash command |
 | `.claude-plugin/` | Plugin and marketplace manifests |
-| `test/` | Tests, and a builder for made-up transcripts |
+| `test/` | Tests, builders for made-up transcripts, and a small Chrome driver |
+| `dev/screenshots.mjs` | Takes the pictures in the README |
 
 ## From transcripts to page
 

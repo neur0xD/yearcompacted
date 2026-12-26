@@ -144,6 +144,15 @@ test('subagent transcripts add work, not sessions', async () => {
   assert.equal(d.totals.agentMs, 4 * 60_000);
 });
 
+test('a response copied to another session under new record ids counts once', async () => {
+  const root = tempDir();
+  for (const id of ['a', 'b']) {
+    new Session(id).prompt(at('2026-03-02'), 'hi').reply(at('2026-03-02', '12:01:00'), [{ type: 'tool_use', id: 't', name: 'Read', input: {} }], { id: 'msg_same' }).write(root);
+  }
+  const d = await run(root);
+  assert.deepEqual([d.totals.assistantMessages, d.totals.toolCalls, d.tokens.output], [1, 1, 100]);
+});
+
 test('failed commits and edits are taken back', async () => {
   const root = tempDir();
   const ts = at('2026-03-02');
