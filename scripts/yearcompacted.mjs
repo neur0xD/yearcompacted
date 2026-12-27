@@ -192,7 +192,7 @@ async function main() {
   if (data.range.partial) {
     console.error(
       `Note: the history on this machine starts on ${data.range.first}. Claude Code deletes old transcripts,\n` +
-        'by default after 30 days in the terminal. Raise "cleanupPeriodDays" in ~/.claude/settings.json to keep more.',
+        `by default after 30 days in the terminal. Raise "cleanupPeriodDays" in ${path.join(config, 'settings.json')} to keep more.`,
     );
   }
 

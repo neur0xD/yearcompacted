@@ -62,7 +62,7 @@ count what is still there, so your first year in review may cover just the last 
 The opening slide shows the dates it really covers. (Recent versions keep sessions from the
 Claude desktop app for longer.)
 
-To keep more for next time, add this to `~/.claude/settings.json`:
+To keep more for next time, add this to `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`, if you use that):
 
 ```json
 { "cleanupPeriodDays": 3650 }

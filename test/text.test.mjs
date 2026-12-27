@@ -32,6 +32,9 @@ test('shellCommand', () => {
     'timeout $T npm t': 'npm',
     'sudo -Hu jane rm x': 'rm',
     'sudo -uroot npm t': 'npm',
+    'sudo -l -U janedoe': null,
+    'sudo --other-user janedoe -l': null,
+    'cd a >>log 2>&1 && npm t': 'npm',
     'sudo -A -p "enter pass for acme" ls': 'ls',
     'A="unclosed secret curl x': null,
     'sudo -u jane rm x': 'rm',
@@ -66,7 +69,7 @@ test('isGitCommit', () => {
   isGitCommit(`git ${'--git-dir '.repeat(1000)}x`);
   shellCommand(`timeout ${'-k '.repeat(1000)}x`);
   shellCommand(`sudo ${'-u --user '.repeat(400)}`);
-  for (const s of ['export a=b=c', 'export a', 'source a', 'cd a 2>b', 'set -e', '. $(a) ', 'sudo -u a -Hu ', 'env -u a ', 'cd "$(a)']) shellCommand(s + s.slice(s.indexOf(' ')).repeat(600) + '"');
+  for (const s of ['export a=b=c', 'export a', 'source a', 'cd a 2>b', 'cd a >>b', 'source a 2>>b', 'set -e', '. $(a) ', 'sudo -u a -Hu ', 'env -u a ', 'cd "$(a)']) shellCommand(s + s.slice(s.indexOf(' ')).repeat(600) + '"');
   shellCommand(`${'A=b '.repeat(1200)}"`);
   assert.ok(Date.now() - started < 1000);
 });
@@ -84,7 +87,7 @@ test('promptWords', () => {
     'the password for the staging database is hunterhorse', 'here is my password for the acme staging server, hunterhorse',
     'username/password: jane wombatkey', '`password`: velvetgoose', 'access_token: marblefox', 'accessToken: marblefox', 'pass: copperlynx',
     'the passphrase is anvil bucket candle dagger emerald falcon', '密码是天王盖地虎', 'password:correct horse battery staple', 'password=correct horse battery',
-    'API_KEY hunterhorse', 'my passkey is hunterhorse', 'the token for staging is hunterhorse', 'mein Passwort ist hunterhorse', 'password:\nhunterhorse',
+    'API_KEY hunterhorse', 'my passkey is hunterhorse', 'the token for staging is hunterhorse', 'mein Passwort ist hunterhorse', 'otp is hunterhorse', 'mdp: chevalrouge', 'my seed phrase is anvil bucket candle', 'password:\nhunterhorse',
     'login: jane', 'the secret token is hunterhorse', 'password: the password is hunterhorse', 'password for staging is hunterhorse', 'the api key is hunterhorse', 'passphrase: correct horse battery staple',
   ]) {
     assert.deepEqual(words(s), [], s);

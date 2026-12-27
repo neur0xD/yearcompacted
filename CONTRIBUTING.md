@@ -39,7 +39,7 @@ node scripts/yearcompacted.mjs --days 7
 
 1. Set the same new version in `package.json` and `.claude-plugin/plugin.json`. A test checks
    that they match. Plugin users only get an update when the version changes.
-2. Add the release to [CHANGELOG.md](CHANGELOG.md).
+2. Add the release to [CHANGELOG.md](CHANGELOG.md), with its date.
 3. Commit and push, and wait for the checks on GitHub to pass.
 4. Publish a GitHub release with the tag `v` and the version, like `v0.1.0`. The
    [release workflow](.github/workflows/release.yml) runs the tests again and publishes to npm.
@@ -50,5 +50,11 @@ node scripts/yearcompacted.mjs --days 7
    reporting. The link in [SECURITY.md](SECURITY.md) needs it.
 2. Publish the first version by hand with `npm publish`, because npm can only trust a workflow for
    a package that exists. The release workflow sees that the version is there and leaves it alone.
-3. On npmjs.com, open the package's settings and add GitHub Actions as a trusted publisher, with
-   the workflow file name `release.yml`.
+
+### Once, for the second release
+
+Just before you publish it on GitHub, open the package's settings on npmjs.com and add GitHub
+Actions as a trusted publisher, with the workflow file name `release.yml`. Under the allowed
+actions, also allow `npm publish`. Don't do this earlier: npm drops a new trusted publisher that
+hasn't published anything within 2 days. If that happens, delete it, add it again and rerun the
+workflow.

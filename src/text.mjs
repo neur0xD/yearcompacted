@@ -64,7 +64,7 @@ const STOP = new Set(
 // Words that are also everyday work, such as "login page", only count when a value follows.
 const whole = (list) => String.raw`(?<!\p{L})(?:${list})(?!\p{L})`;
 const SECRET =
-  whole(String.raw`pass ?words?|passwd|pass ?phrases?|pass ?codes?|pass ?keys?|pwd?|secrets?|credentials?|creds|(?:api|access|private|signing|encryption|license|ssh) ?keys?|passwort|kennwort|contraseñas?|mot de passe|senhas?|парол[ьяюией]+`) +
+  whole(String.raw`pass ?words?|passwd|pswd|otp|bearer|(?:seed|recovery) phrases?|pass ?phrases?|pass ?codes?|pass ?keys?|pwd?|secrets?|credentials?|creds|(?:api|access|private|signing|encryption|license|ssh) ?keys?|passwort|kennwort|contraseñas?|mots? de passe|mdp|wachtwoord(?:en)?|senhas?|парол[ьяюией]+`) +
     '|密码|密碼|口令|密钥|密鑰|パスワード|暗証番号|비밀번호|รหัสผ่าน';
 const LABEL = 'tokens?|log ?in|user ?names?|pin';
 const ASSIGNED = new RegExp(
@@ -134,8 +134,8 @@ const VALUE = `${CHUNK}*`;
 const ARG = `${CHUNK}+`;
 const NEXT = String.raw`[ \t]*(?:&&|;|\n)\s*`;
 // The end of a set-up command: "2>/dev/null || exit 1 &&"
-const DONE = String.raw`(?:[ \t]+\d?>>?&?${VALUE})*(?:[ \t]*\|\|[ \t]*(?:exit|return|true)(?:[ \t]+\d+)?)?${NEXT}`;
-const SUDO_OPTION = String.raw`(?:-[ABbEeHiKklnPSsv]*[ugCDhpRrTt]|--(?:user|group|chdir|host|prompt))`;
+const DONE = String.raw`(?:[ \t]+\d?>>?(?!>)&?${VALUE})*(?:[ \t]*\|\|[ \t]*(?:exit|return|true)(?:[ \t]+\d+)?)?${NEXT}`;
+const SUDO_OPTION = String.raw`(?:-[ABbEeHiKklnPSsv]*[ugCDhpRrTtU]|--(?:user|other-user|group|chdir|host|prompt))`;
 const TIMEOUT_OPTION = '(?:-[ks]|--signal|--kill-after)';
 const PREFIXES = [
   /^#[^\n]*(?:\n\s*|$)/,

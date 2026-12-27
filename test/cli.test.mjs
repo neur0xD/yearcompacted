@@ -122,6 +122,10 @@ test('says when older history is gone', () => {
   fs.rmSync(projects, { recursive: true });
   new Session('late').prompt(at(`${year}-06-05`), 'hi').write(projects);
   assert.match(run('--year', String(year), '--no-open').err, new RegExp(`starts on ${year}-06-05[^]*cleanupPeriodDays`));
+  const { home, env, run: elsewhere } = setup();
+  env.CLAUDE_CONFIG_DIR = path.join(home, 'config');
+  new Session('late').prompt(at(`${year}-06-05`), 'hi').write(path.join(home, 'config', 'projects'));
+  assert.ok(elsewhere('--year', String(year), '--no-open').err.includes(path.join(home, 'config', 'settings.json')));
 });
 
 test('scripted runs alone get a hint', () => {
