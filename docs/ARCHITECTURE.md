@@ -67,7 +67,7 @@ interface, so expect to adjust this now and then.
 - Anything that could name a project, person, client or internal system must be removed in
   `shareable()`. Names are checked against the lists in `src/known.mjs`, so something new is left
   out until it is added there. The tests fail if known private names get through.
-- Pictures of cards leave private names out unless the viewer ticks a box. In a slide, wrap such a
+- The share menu can hide private names in pictures of cards. In a slide, wrap such a
   name in `own(html, stand-in)`. In a list, give `rank()` a function that returns the stand-in.
   `pageData()` marks tools, commands and models that aren't well known with `own: true`.
 - The last slide and its summary never use project names, words or connector names.

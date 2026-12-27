@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-27)
+
+- Pictures of cards now show what the card shows, including project names and your words. A
+  **Hide private names** switch in the share menu leaves them out. The menu remembers your choice while
+  the page is open.
+
 ## 0.2.0 (2026-12-26)
 
 - Every card has a share button: share it, save it as a PNG, copy it, or post it on X, Bluesky,

@@ -157,7 +157,7 @@ function withOwnNames() {
   return d;
 }
 
-test('every card becomes a picture, without private names unless asked', options, () => withPage(renderPage(withOwnNames()), { calm: true }, async (page) => {
+test('every card becomes a picture, with private names or without', options, () => withPage(renderPage(withOwnNames()), { calm: true }, async (page) => {
   await page.run(SPY);
   const draw = (names) => page.run(`built.map((_, i) => { drawn.length = 0; const c = picture(i, ${names}); return { size: [c.width, c.height], drawn: drawn.slice() }; })`);
   const text = (cards) => cards.map((c) => c.drawn.map((d) => d.text).join(' ')).join('\n');
@@ -195,19 +195,21 @@ test('the share sheet', options, () => withPage(renderPage(data), {}, async (pag
   const ready = () => until(() => page.run('Boolean(ready)'), 'the picture');
   await page.run(`show(4); $('share').click()`);
   await ready();
-  assert.deepEqual(await page.run('[sheet.open, playing(), $("names").checked]'), [true, false, false]);
+  assert.deepEqual(await page.run('[sheet.open, playing(), $("hide").checked]'), [true, false, false]);
   await page.press('ArrowRight');
   assert.equal(await page.run('idx'), 4, 'arrow keys leave the card alone');
-  assert.doesNotMatch(await page.run('drawn.map((d) => d.text).join(" ")'), PRIVATE);
+  assert.match(await page.run('drawn.map((d) => d.text).join(" ")'), /weather-app/, 'the picture shows what the card shows');
+  assert.match(await page.run(`$('note').textContent`), /^This card shows private names/);
 
-  await page.run(`drawn.length = 0; $('names').click()`);
+  await page.run(`drawn.length = 0; $('hide').click()`);
   await ready();
-  assert.match(await page.run('drawn.map((d) => d.text).join(" ")'), /weather-app/);
+  assert.doesNotMatch(await page.run('drawn.map((d) => d.text).join(" ")'), PRIVATE);
+  assert.equal(await page.run(`$('note').textContent`), '');
   await page.run(`press('png')`);
   assert.deepEqual(await page.run('[saved[0].name, saved[0].blob.type]'), ['yearcompacted-2026-05.png', 'image/png']);
 
   await page.run(`press('close'); $('share').click()`);
-  assert.equal(await page.run('$("names").checked'), false, 'names are off again each time');
+  assert.equal(await page.run('$("hide").checked'), true, 'the choice is kept');
   await ready();
 
   // Without a clipboard the picture is saved, so there is always something to post.
@@ -277,17 +279,19 @@ test('Save all, as a zip of PNGs and as a PDF', options, () => withPage(renderPa
     at += 46 + title;
   }
   assert.equal(at, end);
-  assert.doesNotMatch(await page.run('drawn.map((d) => d.text).join(" ")'), PRIVATE);
+  assert.match(await page.run('drawn.map((d) => d.text).join(" ")'), /weather-app.*forecast/);
+  assert.equal(await page.run(`$('said').textContent`), 'Saved all 15 cards, with private names, as yearcompacted-2026.zip');
 
   const pdf = await get('all-pdf');
   assert.equal(pdf.name, 'yearcompacted-2026.pdf');
   const text = pdf.bytes.toString('latin1');
   assert.match(text, /^%PDF-1\.4\n/);
   assert.equal(text.match(/\/Type \/Page /g).length, 15);
-  await page.run(`saved.length = 0; $('names').click(); press('all-pdf')`);
-  assert.equal(await page.run(`$('names').disabled`), true, 'the choice holds while saving');
-  await until(() => page.run('saved.length'), 'the file with names', 30000);
-  assert.deepEqual(await page.run(`[$('names').disabled, $('said').textContent]`), [false, 'Saved all 15 cards, with private names, as yearcompacted-2026.pdf']);
+  await page.run(`saved.length = drawn.length = 0; $('hide').click(); press('all-pdf')`);
+  assert.equal(await page.run(`$('hide').disabled`), true, 'the choice holds while saving');
+  await until(() => page.run('saved.length'), 'the file without names', 30000);
+  assert.deepEqual(await page.run(`[$('hide').disabled, $('said').textContent]`), [false, 'Saved all 15 cards as yearcompacted-2026.pdf']);
+  assert.doesNotMatch(await page.run('drawn.map((d) => d.text).join(" ")'), PRIVATE);
   const table = text.slice(Number(text.match(/startxref\n(\d+)\n%%EOF\n$/)[1]));
   const starts = [...table.matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => Number(m[1]));
   assert.equal(starts.length, 47);

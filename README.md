@@ -24,8 +24,8 @@ The name: Claude Code *compacts* a long conversation into a short summary. This 
 - **Runs on your machine.** It makes no network requests. Neither does the page, unless you press
   one of its social buttons.
 - **No dependencies.** One small Node.js script that writes one HTML file.
-- **Made to be shared.** Share any card, or save them all as pictures or a PDF. Private names stay
-  out unless you ask for them.
+- **Made to be shared.** Share any card, or save them all as pictures or a PDF. Private names can
+  be left out.
 
 ## Quick start
 
@@ -117,10 +117,11 @@ and then you can:
   link.
 - **Save all cards** as PNGs in one zip file, or as a PDF with a card per page
 
-<img src="docs/images/share.webp" width="70%" alt="The share menu, with a preview of the Top projects card and private names replaced">
+<img src="docs/images/share.webp" width="70%" alt="The share menu, with a preview of the Top projects card and the option to hide private names">
 
-Pictures replace private names with stand-ins such as "Project 1", and your words with dots. Tick
-**Show private names** to put them in. That choice is off again each time you open the menu.
+Pictures show what the card shows, project names and your words included. Turn on **Hide private
+names** to replace names with stand-ins such as "Project 1", and your words with dots. The menu says
+when a card shows something private, and **Save all cards** follows the same choice.
 
 ### Pages
 
@@ -131,8 +132,8 @@ A normal page is meant for you. It can show:
 - names of tools, connectors and shell commands, including your own scripts
 - your working hours, busiest day and latest night
 
-The page file itself holds those names, even though pictures of its cards leave them out. For a
-page to post or send, use `--share`:
+The page file holds those names even if you hide them in pictures. For a page to post or send, use
+`--share`:
 
 ```bash
 npx yearcompacted --share

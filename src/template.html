@@ -124,14 +124,20 @@
   @media (max-width: 560px) { #sheet canvas { max-height: 36vh; } }
   #sheet .do { flex: 2 1 260px; display: flex; flex-direction: column; gap: 14px; }
   #sheet h2 { font-size: 22px; } #sheet h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; } #sheet p, #sheet label { font-size: 14px; line-height: 1.4; }
-  #sheet label { display: flex; gap: 10px; align-items: flex-start; } #sheet input { width: 18px; height: 18px; flex: none; }
+  #sheet label { display: flex; gap: 10px; align-items: flex-start; }
+  #hide { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 46px; height: 28px; border-radius: 99px; background: #6b6e7d; cursor: pointer; transition: background .15s; }
+  #hide::before { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  #hide:checked { background: #2fa36b; } #hide:checked::before { transform: translateX(18px); }
+  #hide:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } #hide:disabled { opacity: .5; }
+  @media (forced-colors: active) { #hide { border: 1px solid; } #hide::before { background: CanvasText; } }
   #sheet .row { display: flex; flex-wrap: wrap; gap: 8px; }
   #sheet button { background: #353743; border-radius: 99px; padding: 10px 16px; font-size: 14px; font-weight: 700; }
   #sheet button.main { background: #fff; color: #111; }
+  #note { color: #ffd27a; margin-top: 8px; }
   #sheet [hidden] { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    #stage, .blob.a, .blob.b, .rank li > i, .hours i { animation: none; transition: none; }
+    #stage, .blob.a, .blob.b, .rank li > i, .hours i, #hide, #hide::before { animation: none; transition: none; }
     #slide > * { animation: none; opacity: 1; transform: none; }
   }
 </style>
@@ -152,7 +158,10 @@
     <div class="view" id="view"></div>
     <div class="do">
       <h2 id="sheet-title">Share this card</h2>
-      <label id="names-row"><input type="checkbox" id="names"><span>Show private names: projects, your words, connectors, your own tools, scripts and models, and your latest night</span></label>
+      <div id="names-row">
+        <label><input type="checkbox" role="switch" id="hide"><span><b>Hide private names</b><br>Projects, your words, connectors, your own tools, scripts and models, and your latest night</span></label>
+        <p id="note"></p>
+      </div>
       <div class="row">
         <button type="button" class="main" data-do="share" id="native" hidden>Share…</button>
         <button type="button" class="main" data-do="png">Save as PNG</button>
@@ -207,7 +216,7 @@ function modelName(id) {
 // A number that counts up on screen, while screen readers get the final value.
 const count = (n) => (n >= 1e6 ? fmt(n) : `<span aria-hidden="true" data-count="${+n}">${full(n)}</span><span class="sr">${full(n)}</span>`);
 const stat = (value, label) => `<div class="stat"><b>${value}</b><span>${esc(label)}</span></div>`;
-// Something private. A picture of the card shows `instead`, unless the viewer asks for names.
+// Something private. A picture of the card shows `instead` when the viewer hides private names.
 const own = (html, instead) => `<span data-own="${esc(instead)}">${html}</span>`;
 // `instead` gives an item's stand-in, or nothing when its name is safe to show.
 function rank(items, size, name, value, instead = () => null) {
@@ -687,7 +696,9 @@ const say = (text) => { $('said').textContent = text; };
 async function drawCard() {
   const mine = ++drawing;
   ready = null;
-  const canvas = picture(idx, $('names').checked);
+  const names = !$('hide').checked;
+  $('note').textContent = !names ? '' : built[idx].includes('data-own="') ? 'This card shows private names. Check it before you post it.' : 'Save all cards includes private names.';
+  const canvas = picture(idx, names);
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `Preview of card ${idx + 1} of ${built.length}`);
   $('view').replaceChildren(canvas);
@@ -696,7 +707,6 @@ async function drawCard() {
   ready = new File([blob], cardName(idx), { type: 'image/png' });
 }
 function openSheet() {
-  $('names').checked = false;
   $('names-row').hidden = !anyOwn;
   $('native').hidden = !navigator.canShare?.({ files: [new File(['x'], 'x.png', { type: 'image/png' })] });
   say('');
@@ -733,7 +743,7 @@ const actions = {
   'all-pdf': () => saveAll('pdf', (canvas) => bytesOf(canvas, 'image/jpeg', 0.95), pdf),
 };
 async function saveAll(ending, convert, join) {
-  const names = $('names').checked, done = [];
+  const names = !$('hide').checked, done = [];
   for (let i = 0; i < built.length; i++) {
     say(`Drawing card ${i + 1} of ${built.length}`);
     done.push(await convert(picture(i, names), i));
@@ -747,15 +757,15 @@ sheet.addEventListener('click', async (e) => {
   if (!btn) return;
   const all = btn.dataset.do.startsWith('all-');
   if (all ? busy : btn.dataset.do !== 'close' && !ready) return;
-  if (all) busy = $('names').disabled = true; // the choice holds until the file is saved
+  if (all) busy = $('hide').disabled = true; // the choice holds until the file is saved
   try {
     await actions[btn.dataset.do](btn);
   } catch {
     say("That didn't work in this browser.");
   }
-  if (all) busy = $('names').disabled = false;
+  if (all) busy = $('hide').disabled = false;
 });
-$('names').addEventListener('change', () => drawCard().catch(() => say("This browser couldn't draw the card.")));
+$('hide').addEventListener('change', () => drawCard().catch(() => say("This browser couldn't draw the card.")));
 
 setPaused(userPaused);
 show(0, true);

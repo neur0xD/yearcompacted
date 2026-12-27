@@ -1,6 +1,6 @@
 {
   "name": "yearcompacted",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "An unofficial year in review for Claude Code, built on your machine from your own history.",
   "author": { "name": "neur0xD" },
   "homepage": "https://github.com/neur0xD/yearcompacted#readme",
