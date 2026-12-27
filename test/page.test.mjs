@@ -142,7 +142,9 @@ test('dates carry the year when the range spans two', async () => {
 test('the page asks the network for nothing', async () => {
   const html = renderPage(await collect({ root: history(), ...RANGE }));
   assert.match(html, /default-src 'none'/);
-  assert.doesNotMatch(html, /https?:\/\/|\bfetch\(|@import|<link/);
+  assert.doesNotMatch(html, /\bfetch\(|@import|<link/);
+  // The only addresses are the social sites, opened when their button is pressed.
+  assert.deepEqual(html.match(/https?:\/\/[^/]+/g), ['https://x.com', 'https://bsky.app', 'https://www.threads.com', 'https://www.linkedin.com']);
 });
 
 test('heat', () => {

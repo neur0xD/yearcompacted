@@ -34,6 +34,10 @@ try {
     fs.writeFileSync(`${folder}${name}.webp`, picture);
     console.log(`docs/images/${name}.webp ${(picture.length / 1024).toFixed(0)} kB`);
   }
+  await page.resize(760, 560);
+  await page.run("show(built.findIndex((s) => s.includes('Top projects'))); openSheet(); new Promise((done) => setTimeout(done, 500))");
+  await page.run('document.activeElement.blur()');
+  fs.writeFileSync(`${folder}share.webp`, await page.picture({ format: 'webp', quality: 82 }));
 } finally {
   await chrome.close();
 }

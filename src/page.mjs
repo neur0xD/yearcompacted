@@ -23,6 +23,8 @@ export function shareable(data) {
 export function pageData(data) {
   const t = data.totals;
   const pick = (o, ...keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
+  // `own` marks a name that isn't well known, so pictures of a card can leave it out.
+  const mark = (list, kind, ...keys) => list.map((x) => ({ ...pick(x, ...keys), ...(!data.known[kind].some((k) => k.name === x.name) && { own: true }) }));
   return {
     range: data.range,
     shared: Boolean(data.shared),
@@ -32,15 +34,15 @@ export function pageData(data) {
       'subagents', 'compactions', 'polite', 'interrupts',
     ),
     tokens: data.tokens,
-    models: data.models.slice(0, 4).map((m) => pick(m, 'name', 'messages')),
+    models: mark(data.models.slice(0, 4), 'models', 'name', 'messages'),
     topModel: data.known.models[0]?.name ?? null,
     modelCount: data.modelCount,
     modelMessages: data.modelMessages,
-    tools: data.tools.slice(0, 5).map((x) => pick(x, 'name', 'count')),
+    tools: mark(data.tools.slice(0, 5), 'tools', 'name', 'count'),
     topBuiltinTool: data.known.tools[0]?.name ?? null,
     mcpServers: data.mcpServers.slice(0, 5).map((x) => x.name),
     // These two slides are left out when the list is short, so the list is too.
-    bash: data.bash.length >= 3 ? data.bash.slice(0, 5) : [],
+    bash: data.bash.length >= 3 ? mark(data.bash.slice(0, 5), 'bash', 'name', 'count') : [],
     languages: data.languages.filter((l) => l.ext.startsWith('.')).slice(0, 4),
     projects: data.projects.slice(0, 5).map((p) => pick(p, 'name', 'prompts', 'sessions', 'activeMs')),
     projectCount: data.projectCount,

@@ -21,9 +21,11 @@ The name: Claude Code *compacts* a long conversation into a short summary. This 
 
 *Made-up data. Yours stays on your machine.*
 
-- **Runs on your machine.** It makes no network requests, and neither does the page.
+- **Runs on your machine.** It makes no network requests. Neither does the page, unless you press
+  one of its social buttons.
 - **No dependencies.** One small Node.js script that writes one HTML file.
-- **Made to be shared.** `--share` leaves out project names, your words and other private names.
+- **Made to be shared.** Share any card, or save them all as pictures or a PDF. Private names stay
+  out unless you ask for them.
 
 ## Quick start
 
@@ -103,6 +105,25 @@ paused and without animation. The last slide has a summary you can copy.
 
 ## Sharing
 
+### Cards
+
+Every card has a share button at the top right. It shows the picture first, 1080 by 1920 pixels,
+and then you can:
+
+- **Share** it with your device's own share menu, in browsers that have one for pictures
+- **Save as PNG**, or copy the picture
+- **Post it** on X, Bluesky, Threads or LinkedIn. These sites can't be handed a picture, so it is
+  copied for you to paste into the post. Only a fixed sentence without your numbers goes into the
+  link.
+- **Save all cards** as PNGs in one zip file, or as a PDF with a card per page
+
+<img src="docs/images/share.webp" width="70%" alt="The share menu, with a preview of the Top projects card and private names replaced">
+
+Pictures replace private names with stand-ins such as "Project 1", and your words with dots. Tick
+**Show private names** to put them in. That choice is off again each time you open the menu.
+
+### Pages
+
 A normal page is meant for you. It can show:
 
 - the folder names of your top five projects
@@ -110,7 +131,8 @@ A normal page is meant for you. It can show:
 - names of tools, connectors and shell commands, including your own scripts
 - your working hours, busiest day and latest night
 
-For a version to post or send, use `--share`:
+The page file itself holds those names, even though pictures of its cards leave them out. For a
+page to post or send, use `--share`:
 
 ```bash
 npx yearcompacted --share

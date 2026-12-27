@@ -63,9 +63,9 @@
 
   .rank { display: flex; flex-direction: column; gap: 1.5cqh; list-style: none; }
   .rank li { position: relative; display: flex; align-items: baseline; gap: 3cqw; padding: 1.1cqh 3cqw; border-radius: 3cqw; overflow: hidden; }
-  .rank li::before { content: ""; position: absolute; inset: 0; width: var(--w); background: rgba(0,0,0,.26); border-radius: inherit; transform-origin: left; animation: grow .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms + 250ms); }
+  .rank li > i { position: absolute; inset: 0; width: var(--w); background: rgba(0,0,0,.26); border-radius: inherit; transform-origin: left; animation: grow .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms + 250ms); }
   @keyframes grow { from { transform: scaleX(0); } }
-  .rank li > * { position: relative; }
+  .rank li > :not(i) { position: relative; }
   .rank .n { font-size: 5cqw; font-weight: 800; color: var(--accent); width: 1.2em; }
   .rank .name { flex: 1; min-width: 0; font-size: 4.8cqw; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rank li:first-child .name { font-size: 6.2cqw; }
@@ -83,8 +83,8 @@
   .heat .l3 { background: #fff; } .heat .l4 { background: var(--accent); } .heat .x { visibility: hidden; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 2cqw; }
-  .chips span { background: rgba(0,0,0,.26); border-radius: 5cqw; padding: 1.4cqw 3.4cqw; font-weight: 700; font-size: calc(3.4cqw + var(--s, 0) * 3cqw); min-width: 0; }
-  .chips span:first-child { background: var(--accent); color: var(--bg); }
+  .chips > span { background: rgba(0,0,0,.26); border-radius: 5cqw; padding: 1.4cqw 3.4cqw; font-weight: 700; font-size: calc(3.4cqw + var(--s, 0) * 3cqw); min-width: 0; }
+  .chips > span:first-child { background: var(--accent); color: var(--bg); }
 
   .card { background: rgba(0,0,0,.3); border-radius: 5cqw; padding: 5cqw; display: flex; flex-direction: column; gap: 2.2cqh; }
   .card div { display: flex; justify-content: space-between; gap: 3cqw; font-size: 3.9cqw; font-weight: 600; }
@@ -102,14 +102,36 @@
   }
   .ctl { position: absolute; z-index: 6; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.22); }
   .ctl svg { width: 16px; height: 16px; fill: currentColor; }
-  #pause { top: 25px; right: 12px; }
+  #pause { top: 25px; right: 12px; } #share { top: 25px; right: 60px; }
   #prev { left: 12px; bottom: 8px; } #next { right: 12px; bottom: 8px; }
   .ctl:disabled { visibility: hidden; }
   noscript p { position: fixed; inset: 40% 24px auto; text-align: center; font-size: 18px; z-index: 9; }
   #foot { position: absolute; bottom: 20px; left: 56px; right: 56px; text-align: center; font-size: 11px; letter-spacing: .1em; font-weight: 700; z-index: 3; pointer-events: none; }
 
+  /* A still copy of a card, laid out off screen to be drawn as a picture. */
+  .copy { position: fixed; left: -9999px; top: 0; width: 405px; height: 720px; background: var(--bg); overflow: hidden; container-type: size; }
+  .copy * { animation: none !important; transition: none !important; }
+  .copy .body { position: absolute; inset: 40px 0 48px; padding: 0 8cqw; display: flex; flex-direction: column; justify-content: center; gap: 2.2cqh; }
+  .copy .body > * { flex-shrink: 0; }
+  .copy .made { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 11px; letter-spacing: .1em; font-weight: 700; }
+
+  #sheet { margin: auto; width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: auto; border: 0; border-radius: 22px; background: #1b1c24; color: #fff; }
+  #sheet::backdrop { background: rgba(0,0,0,.7); }
+  #sheet .cols { display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; } /* not on #sheet, where a click means outside */
+  #said { position: sticky; bottom: 0; background: #1b1c24; padding: 8px 0; } #said:empty { padding: 0; } #said a { color: inherit; font-weight: 700; }
+  #sheet .view { flex: 1 1 200px; text-align: center; }
+  #sheet canvas { width: auto; height: auto; max-width: 100%; max-height: min(62vh, 500px); border-radius: 14px; }
+  @media (max-width: 560px) { #sheet canvas { max-height: 36vh; } }
+  #sheet .do { flex: 2 1 260px; display: flex; flex-direction: column; gap: 14px; }
+  #sheet h2 { font-size: 22px; } #sheet h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; } #sheet p, #sheet label { font-size: 14px; line-height: 1.4; }
+  #sheet label { display: flex; gap: 10px; align-items: flex-start; } #sheet input { width: 18px; height: 18px; flex: none; }
+  #sheet .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  #sheet button { background: #353743; border-radius: 99px; padding: 10px 16px; font-size: 14px; font-weight: 700; }
+  #sheet button.main { background: #fff; color: #111; }
+  #sheet [hidden] { display: none; }
+
   @media (prefers-reduced-motion: reduce) {
-    #stage, .blob.a, .blob.b, .rank li::before, .hours i { animation: none; transition: none; }
+    #stage, .blob.a, .blob.b, .rank li > i, .hours i { animation: none; transition: none; }
     #slide > * { animation: none; opacity: 1; transform: none; }
   }
 </style>
@@ -117,6 +139,7 @@
 <body>
 <main id="stage" role="region" aria-roledescription="carousel" aria-label="Your Claude Code year in review">
   <div class="blob a"></div><div class="blob b"></div>
+  <button id="share" class="ctl" type="button" aria-label="Share or save this card"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .5 3.8 4.7l1.3 1.3L7.1 4v6.5h1.8V4l2 2 1.3-1.3zM2 8v7.5h12V8h-1.8v5.7H3.8V8z"/></svg></button>
   <button id="pause" class="ctl" type="button"></button>
   <button id="prev" class="ctl" type="button" aria-label="Previous slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 1 4 8l7 7 1.5-1.5L7 8l5.5-5.5z"/></svg></button>
   <button id="next" class="ctl" type="button" aria-label="Next slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 1 7 7-7 7-1.5-1.5L9 8 3.5 2.5z"/></svg></button>
@@ -124,6 +147,24 @@
   <div id="slide" role="group" aria-roledescription="slide" tabindex="-1"></div>
   <div id="foot">yearcompacted · unofficial</div>
 </main>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="cols">
+    <div class="view" id="view"></div>
+    <div class="do">
+      <h2 id="sheet-title">Share this card</h2>
+      <label id="names-row"><input type="checkbox" id="names"><span>Show private names: projects, your words, connectors, your own tools, scripts and models, and your latest night</span></label>
+      <div class="row">
+        <button type="button" class="main" data-do="share" id="native" hidden>Share…</button>
+        <button type="button" class="main" data-do="png">Save as PNG</button>
+        <button type="button" data-do="copy">Copy picture</button>
+      </div>
+      <div><h3>Post it</h3><div class="row" id="sites"></div></div>
+      <div><h3>Save all cards</h3><div class="row"><button type="button" data-do="all-png">PNGs (zip)</button><button type="button" data-do="all-pdf">PDF</button></div></div>
+      <p id="said" role="status"></p>
+      <div class="row"><button type="button" data-do="close">Close</button></div>
+    </div>
+  </div>
+</dialog>
 <noscript><p>This page needs JavaScript to show its slides.</p></noscript>
 <script>
 const D = /*__DATA__*/null;
@@ -166,10 +207,13 @@ function modelName(id) {
 // A number that counts up on screen, while screen readers get the final value.
 const count = (n) => (n >= 1e6 ? fmt(n) : `<span aria-hidden="true" data-count="${+n}">${full(n)}</span><span class="sr">${full(n)}</span>`);
 const stat = (value, label) => `<div class="stat"><b>${value}</b><span>${esc(label)}</span></div>`;
-function rank(items, size, name, value) {
+// Something private. A picture of the card shows `instead`, unless the viewer asks for names.
+const own = (html, instead) => `<span data-own="${esc(instead)}">${html}</span>`;
+// `instead` gives an item's stand-in, or nothing when its name is safe to show.
+function rank(items, size, name, value, instead = () => null) {
   const max = Math.max(...items.map(size), 1);
   return `<ol class="rank">${items.map((x, i) =>
-    `<li style="--w:${Math.max(6, (size(x) / max) * 100)}%;--i:${i + 2}"><span class="n" aria-hidden="true">${i + 1}</span><span class="name">${esc(name(x))}</span><span class="v">${esc(value(x))}</span></li>`).join('')}</ol>`;
+    `<li style="--w:${Math.max(6, (size(x) / max) * 100)}%;--i:${i + 2}"><i></i><span class="n" aria-hidden="true">${i + 1}</span><span class="name">${instead(x, i) ? own(esc(name(x)), instead(x, i)) : esc(name(x))}</span><span class="v">${esc(value(x))}</span></li>`).join('')}</ol>`;
 }
 
 // The two blobs drift behind the text. `fade` is how strong they can be while white text
@@ -193,7 +237,7 @@ const slides = [
     const dates = !first ? '' : first === last ? `All from ${niceDate(first)}. ` : `From ${niceDate(first)} to ${niceDate(last)}. `;
     return `<div class="kicker">${esc(label)}</div>
       <h1>Your time with Claude Code, <span class="accent">compacted.</span></h1>
-      <p>${dates}${partial ? 'That is as far back as the history on this machine goes. ' : ''}Tap to continue.</p>`;
+      <p>${dates}${partial ? 'That is as far back as the history on this machine goes. ' : ''}<span class="tap">Tap to continue.</span></p>`;
   },
 
   () => `<div class="kicker">The headline numbers</div>
@@ -217,7 +261,7 @@ const slides = [
       <h2>You're <span class="accent">${kind}.</span></h2>
       <div class="hours" role="img" aria-label="Prompts by hour of the day, busiest at ${hourLabel(p)}">${D.hours.map((v, h) => `<i class="${h === p ? 'peak' : ''}" style="height:${(v / max) * 100}%;--k:${h}"></i>`).join('')}</div>
       <div class="axis" aria-hidden="true"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
-      <p>${line} Your busiest hour starts at <b>${hourLabel(p)}</b>${D.latestNight ? `, and your latest night ran to <b>${esc(clock(D.latestNight.time))}</b> on ${niceDate(D.latestNight.date)}` : ''}.</p>`;
+      <p>${line} Your busiest hour starts at <b>${hourLabel(p)}</b>${D.latestNight ? own(`, and your latest night ran to <b>${esc(clock(D.latestNight.time))}</b> on ${niceDate(D.latestNight.date)}`, '') : ''}.</p>`;
   },
 
   () => {
@@ -236,18 +280,20 @@ const slides = [
     if (!first) return null;
     return `<div class="kicker">Top projects</div>
       <h2>${D.projectCount > 1 ? `${full(D.projectCount)} projects, but one had your heart.` : 'One project had your full attention.'}</h2>
-      ${rank(D.projects, (p) => p.prompts, (p) => p.name, (p) => `${fmt(p.prompts)} ${w(p.prompts, 'prompt')}`)}
-      <p><b>${esc(first.name)}</b> took ${plural(first.sessions, 'session')} and ${dur(first.activeMs)} of session time.</p>`;
+      ${rank(D.projects, (p) => p.prompts, (p) => p.name, (p) => `${fmt(p.prompts)} ${w(p.prompts, 'prompt')}`, (p, i) => `Project ${i + 1}`)}
+      <p><b>${own(esc(first.name), 'Project 1')}</b> took ${plural(first.sessions, 'session')} and ${dur(first.activeMs)} of session time.</p>`;
   },
 
   () => {
     const [first] = D.tools;
     if (!first) return null;
     const share = Math.round((first.count / Math.max(T.toolCalls, 1)) * 100);
+    const custom = (t, i) => t.own && `Custom tool ${i + 1}`;
+    const name = first.own ? own(esc(first.name), 'a custom tool') : esc(first.name);
     return `<div class="kicker">Top tools</div>
-      <h2>${D.shared ? 'Among built-in tools, ' : ''}Claude reached for <span class="accent">${esc(first.name)}</span> the most.</h2>
-      ${rank(D.tools, (t) => t.count, (t) => t.name, (t) => fmt(t.count))}
-      <p>${share < 1 ? 'Under 1' : share}% of all tool calls were ${esc(first.name)}.${T.toolErrors ? ` ${fmt(T.toolErrors)} ${w(T.toolErrors, 'call')} came back with an error, and the work carried on.` : ''}</p>`;
+      <h2>${D.shared ? 'Among built-in tools, ' : ''}Claude reached for <span class="accent">${name}</span> the most.</h2>
+      ${rank(D.tools, (t) => t.count, (t) => t.name, (t) => fmt(t.count), custom)}
+      <p>${share < 1 ? 'Under 1' : share}% of all tool calls were ${name}.${T.toolErrors ? ` ${fmt(T.toolErrors)} ${w(T.toolErrors, 'call')} came back with an error, and the work carried on.` : ''}</p>`;
   },
 
   () => {
@@ -270,8 +316,8 @@ const slides = [
     if (!first) return null;
     const share = (m) => { const p = (m.messages / Math.max(D.modelMessages, 1)) * 100; return p < 1 ? '<1%' : Math.round(p) + '%'; };
     return `<div class="kicker">Models</div>
-      <h2>Your go-to ${D.shared ? 'Claude model ' : ''}was <span class="accent">${esc(modelName(first.name))}</span></h2>
-      ${rank(D.models, (m) => m.messages, (m) => modelName(m.name), share)}
+      <h2>Your go-to ${D.shared ? 'Claude model ' : ''}was <span class="accent">${first.own ? own(esc(modelName(first.name)), 'a custom model') : esc(modelName(first.name))}</span></h2>
+      ${rank(D.models, (m) => m.messages, (m) => modelName(m.name), share, (m, i) => m.own && `Custom model ${i + 1}`)}
       <p>${D.modelCount > 1 ? `You worked with ${full(D.modelCount)} different models.` : 'One model, start to finish.'}${T.thinkingBlocks ? ` Claude stopped to think ${fmt(T.thinkingBlocks)} ${w(T.thinkingBlocks, 'time')}.` : ''}</p>`;
   },
 
@@ -288,8 +334,8 @@ const slides = [
   () => {
     if (D.bash.length < 3) return null;
     return `<div class="kicker">In the shell</div>
-      <h2>The ${D.shared ? 'common ' : ''}command on repeat: <span class="accent">${esc(D.bash[0].name)}</span></h2>
-      ${rank(D.bash, (b) => b.count, (b) => b.name, (b) => fmt(b.count))}
+      <h2>The ${D.shared ? 'common ' : ''}command on repeat: <span class="accent">${D.bash[0].own ? own(esc(D.bash[0].name), 'my own script') : esc(D.bash[0].name)}</span></h2>
+      ${rank(D.bash, (b) => b.count, (b) => b.name, (b) => fmt(b.count), (b, i) => b.own && `Own script ${i + 1}`)}
       <p>${T.webLookups ? `Claude also went to the web ${fmt(T.webLookups)} ${w(T.webLookups, 'time')} for you.` : 'All of it run so you did not have to.'}</p>`;
   },
 
@@ -299,7 +345,7 @@ const slides = [
     return `<div class="kicker">Delegation</div>
       ${n ? `<div class="big">${fmt(n)}</div><h2>${w(n, 'subagent')} went to work for you.</h2>` : '<h2>Claude brought friends.</h2>'}
       ${hrs(T.agentMs) >= 2 ? `<p>Together they put in <b>${full(hrs(T.agentMs))} agent-hours</b>${T.activeMs > 36e5 && T.agentMs > T.activeMs ? `, ${(T.agentMs / T.activeMs).toFixed(1)}x the time of your own sessions` : ''}.</p>` : ''}
-      ${D.mcpServers.length ? `<p class="small">Most used connectors</p><div class="chips">${D.mcpServers.map((name) => `<span>${esc(name)}</span>`).join('')}</div>` : ''}
+      ${D.mcpServers.length ? `<p class="small">Most used connectors</p><div class="chips">${D.mcpServers.map((name, i) => `<span>${own(esc(name), `Connector ${i + 1}`)}</span>`).join('')}</div>` : ''}
       ${T.compactions ? `<p>Conversations were compacted ${plural(T.compactions, 'time')} to make room for more.</p>` : ''}`;
   },
 
@@ -307,8 +353,8 @@ const slides = [
     if (D.words.length < 5) return null;
     const max = D.words[0].count;
     return `<div class="kicker">In your own words</div>
-      <h2>${/^\d{4}$/.test(D.range.label) ? 'Your word of the year' : 'Your most used word'}: <span class="accent">${esc(D.words[0].word)}</span></h2>
-      <div class="chips">${D.words.map((x) => `<span style="--s:${(x.count / max).toFixed(2)}">${esc(x.word)}</span>`).join('')}</div>
+      <h2>${/^\d{4}$/.test(D.range.label) ? 'Your word of the year' : 'Your most used word'}: <span class="accent">${own(esc(D.words[0].word), '•••••')}</span></h2>
+      <div class="chips">${D.words.map((x) => `<span style="--s:${(x.count / max).toFixed(2)}">${own(esc(x.word), '•••••')}</span>`).join('')}</div>
       <p>${T.polite ? `You said please or thanks in ${plural(T.polite, 'prompt')}.` : 'Straight to the point: not a single please.'}${T.interrupts ? ` You hit stop mid-answer ${plural(T.interrupts, 'time')}.` : ''}</p>`;
   },
 
@@ -318,7 +364,7 @@ const slides = [
     return `<div class="kicker">The marathon</div>
       <div class="big">${dur(s.activeMs)}</div>
       <h2>Your longest session.</h2>
-      <p>${s.project ? `In <b>${esc(s.project)}</b>, started` : 'Started'} ${niceDate(s.date)}. ${plural(s.prompts, 'prompt')} from you, and Claude kept going.</p>`;
+      <p>${s.project ? `In <b>${own(esc(s.project), 'one project')}</b>, started` : 'Started'} ${niceDate(s.date)}. ${plural(s.prompts, 'prompt')} from you, and Claude kept going.</p>`;
   },
 
   () => `<div class="kicker">Your persona</div>
@@ -347,7 +393,7 @@ const summaryText = `My year with Claude Code (${D.range.label})\n${summary.map(
 
 // ------------------------------------------------------------- player
 const $ = (id) => document.getElementById(id);
-const stage = $('stage'), slideEl = $('slide'), bars = $('bars'), pauseBtn = $('pause');
+const sheet = $('sheet'), stage = $('stage'), slideEl = $('slide'), bars = $('bars'), pauseBtn = $('pause');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const built = slides.map((f) => f()).filter(Boolean);
 const HOLD = 8000;
@@ -355,15 +401,14 @@ bars.innerHTML = built.map(() => '<i><b></b></i>').join('');
 
 let idx = 0, elapsed = 0, lastFrame = 0;
 let userPaused = calm; // chosen by the viewer, so only the viewer changes it
-const playing = () => !userPaused && !document.hidden && idx < built.length - 1;
+const playing = () => !userPaused && !document.hidden && !sheet.open && idx < built.length - 1;
 
 function show(i, auto = false) {
   const next = Math.max(0, Math.min(built.length - 1, i));
   if (next === idx && slideEl.firstChild) return;
   idx = next;
   elapsed = 0;
-  const theme = themes[idx === built.length - 1 ? themes.length - 1 : idx % (themes.length - 1)];
-  for (const k in theme) stage.style.setProperty('--' + k, theme[k]);
+  paintTheme(stage, idx);
   // Announce slides the viewer asked for, not ones that change on their own.
   slideEl.setAttribute('aria-live', auto ? 'off' : 'polite');
   slideEl.setAttribute('aria-label', `${idx + 1} of ${built.length}`);
@@ -377,6 +422,10 @@ function show(i, auto = false) {
   // first button, or one more press of Space would copy the summary unasked.
   if (document.activeElement?.disabled) (idx === 0 ? $('next') : slideEl).focus({ preventScroll: true });
   if (!calm) slideEl.querySelectorAll('[data-count]').forEach(countUp);
+}
+function paintTheme(el, i) {
+  const theme = themes[i === built.length - 1 ? themes.length - 1 : i % (themes.length - 1)];
+  for (const k in theme) el.style.setProperty('--' + k, theme[k]);
 }
 function countUp(el) {
   const to = +el.dataset.count, t0 = performance.now();
@@ -427,6 +476,7 @@ stage.addEventListener('click', (e) => {
   if (btn) {
     if (e.detail > 0) btn.blur(); // clicked with a pointer, so Space goes on pausing
     if (btn.id === 'pause') setPaused(!userPaused);
+    else if (btn.id === 'share') openSheet();
     else if (btn.id === 'prev') show(idx - 1);
     else if (btn.id === 'next') show(idx + 1);
     else if (btn.id === 'copy') copySummary(btn);
@@ -437,12 +487,276 @@ stage.addEventListener('click', (e) => {
   show(idx > 0 && (e.clientX - r.left) / r.width < 0.3 ? idx - 1 : idx + 1);
 });
 addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || sheet.open) return;
   if (e.key === 'ArrowRight') show(idx + 1);
   else if (e.key === 'ArrowLeft') show(idx - 1);
   else if (e.key === ' ' && idx < built.length - 1 && !e.target.closest?.('button')) { e.preventDefault(); setPaused(!userPaused); }
 });
 slideEl.addEventListener('scroll', () => { elapsed = 0; }, { passive: true }); // still reading
+// ------------------------------------------------------------- cards as pictures
+// A card is laid out off screen by the browser, then painted piece by piece onto a canvas.
+// That needs no library, and no exception to the content security policy.
+const WIDE = 1080, HIGH = 1920;
+function picture(i, names) {
+  const copy = document.createElement('div');
+  copy.className = 'copy';
+  copy.setAttribute('aria-hidden', 'true');
+  copy.innerHTML = `<div class="blob a"></div><div class="blob b"></div><div class="body">${built[i]}</div><div class="made">yearcompacted · unofficial</div>`;
+  copy.querySelectorAll('.sr, .btns, .tap').forEach((el) => el.remove());
+  if (!names) copy.querySelectorAll('[data-own]').forEach((el) => { el.textContent = el.dataset.own; });
+  paintTheme(copy, i);
+  document.body.append(copy);
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = WIDE;
+    canvas.height = HIGH;
+    const ctx = canvas.getContext('2d');
+    const box = copy.getBoundingClientRect();
+    ctx.scale(WIDE / box.width, HIGH / box.height);
+    ctx.translate(-box.left, -box.top);
+    ctx.fillStyle = getComputedStyle(copy).backgroundColor;
+    ctx.fillRect(box.left, box.top, box.width, box.height);
+    for (const el of copy.children) {
+      ctx.save();
+      if (el.className === 'body') shrinkToFit(ctx, el);
+      if (el.classList.contains('blob')) paintBlob(ctx, el);
+      else paint(ctx, el);
+      ctx.restore();
+    }
+    return canvas;
+  } finally {
+    copy.remove();
+  }
+}
+function shrinkToFit(ctx, el) {
+  const room = el.getBoundingClientRect();
+  const top = el.firstElementChild.getBoundingClientRect().top, bottom = el.lastElementChild.getBoundingClientRect().bottom;
+  const k = Math.min(1, room.height / (bottom - top));
+  const x = room.left + room.width / 2;
+  ctx.translate(x, room.top + room.height / 2);
+  ctx.scale(k, k);
+  ctx.translate(-x, -(top + bottom) / 2);
+}
+// Safari can't blur on a canvas, so draw what a blurred circle looks like.
+function paintBlob(ctx, el) {
+  const r = el.getBoundingClientRect(), cs = getComputedStyle(el), radius = r.width / 2, soft = 50;
+  const x = r.left + radius, y = r.top + radius, end = radius + soft * 3;
+  const [red, green, blue] = cs.backgroundColor.match(/[\d.]+/g);
+  const fill = ctx.createRadialGradient(x, y, 0, x, y, end);
+  for (let n = 0; n <= 32; n++) {
+    const alpha = n === 32 ? 0 : cs.opacity / (1 + Math.exp((1.7 * ((n / 32) * end - radius)) / soft));
+    fill.addColorStop(n / 32, `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(4)})`);
+  }
+  ctx.fillStyle = fill;
+  ctx.fillRect(x - end, y - end, end * 2, end * 2);
+}
+function paint(ctx, el) {
+  const cs = getComputedStyle(el);
+  if (cs.visibility === 'hidden') return;
+  if (!/^transparent$|, 0\)$/.test(cs.backgroundColor)) {
+    const r = el.getBoundingClientRect();
+    const corners = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map((c) => {
+      const v = cs[`border${c}Radius`];
+      return v.includes('%') ? (parseFloat(v) / 100) * r.width : parseFloat(v);
+    });
+    ctx.fillStyle = cs.backgroundColor;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(r.left, r.top, r.width, r.height, corners);
+    else ctx.rect(r.left, r.top, r.width, r.height);
+    ctx.fill();
+  }
+  for (const node of el.childNodes) {
+    if (node.nodeType === 1) paint(ctx, node);
+    else if (node.nodeType === 3 && node.data.trim()) paintText(ctx, node, cs);
+  }
+}
+function paintText(ctx, node, cs) {
+  // Ask the browser where each character landed, and join them into lines.
+  const lines = [], range = document.createRange();
+  let at = 0;
+  for (const ch of node.data) {
+    range.setStart(node, at);
+    range.setEnd(node, at += ch.length);
+    const r = range.getBoundingClientRect();
+    if (!r.height) continue;
+    let line = lines[lines.length - 1];
+    if (!line || Math.abs(r.top - line.top) > r.height / 2) {
+      if (!ch.trim()) continue;
+      lines.push(line = { text: '', top: r.top, height: r.height, left: r.left, right: r.right });
+    }
+    line.text += ch;
+    if (ch.trim()) {
+      line.left = Math.min(line.left, r.left);
+      line.right = Math.max(line.right, r.right);
+    }
+  }
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  ctx.fillStyle = cs.color;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+  const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = ctx.measureText('x');
+  const clip = node.parentElement.closest('.name')?.getBoundingClientRect().right ?? Infinity;
+  for (const line of lines) {
+    let text = line.text.replace(/\s+/g, ' ').trim();
+    if (cs.textTransform === 'uppercase') text = text.toUpperCase();
+    if (line.right > clip + 1) {
+      const letters = [...text];
+      while (letters.length && ctx.measureText(letters.join('') + '…').width > clip - line.left) letters.pop();
+      text = letters.join('') + '…';
+      line.right = clip;
+    }
+    ctx.fillText(text, line.left, line.top + (line.height - up - down) / 2 + up, line.right - line.left + 1);
+  }
+}
+
+// ------------------------------------------------------------- files
+const blobOf = (canvas, type, quality) => new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('no picture'))), type, quality));
+const bytesOf = async (canvas, type, quality) => new Uint8Array(await (await blobOf(canvas, type, quality)).arrayBuffer());
+const baseName = `yearcompacted-${D.range.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+const cardName = (i) => `${baseName}-${String(i + 1).padStart(2, '0')}.png`;
+function save(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+// One zip instead of a download per card, which browsers stop to ask about. PNGs are already
+// compressed, so they are only stored.
+function zip(files, when = new Date()) {
+  const time = (when.getHours() << 11) | (when.getMinutes() << 5) | (when.getSeconds() >> 1);
+  const date = ((when.getFullYear() - 1980) << 9) | ((when.getMonth() + 1) << 5) | when.getDate();
+  const u16 = (n) => [n & 255, (n >> 8) & 255], u32 = (n) => [...u16(n), ...u16(n >>> 16)];
+  const parts = [], index = [];
+  let offset = 0;
+  for (const { name, bytes } of files) {
+    const title = [...name].map((c) => c.charCodeAt(0));
+    const facts = [...u16(20), ...u16(0), ...u16(0), ...u16(time), ...u16(date), ...u32(crc32(bytes)), ...u32(bytes.length), ...u32(bytes.length), ...u16(title.length), ...u16(0)];
+    const head = new Uint8Array([0x50, 0x4b, 3, 4, ...facts, ...title]);
+    parts.push(head, bytes);
+    index.push(0x50, 0x4b, 1, 2, ...u16(20), ...facts, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset), ...title);
+    offset += head.length + bytes.length;
+  }
+  const end = [0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(index.length), ...u32(offset), 0, 0];
+  return new Blob([...parts, new Uint8Array(index), new Uint8Array(end)], { type: 'application/zip' });
+}
+function crc32(bytes) {
+  let c = -1;
+  for (const b of bytes) {
+    c ^= b;
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+  }
+  return (c ^ -1) >>> 0;
+}
+// A PDF with one JPEG per page.
+function pdf(jpegs) {
+  const parts = [], starts = [];
+  let size = 0;
+  const add = (x) => { const b = typeof x === 'string' ? new TextEncoder().encode(x) : x; parts.push(b); size += b.length; };
+  const object = (n, ...body) => { starts[n] = size; add(`${n} 0 obj\n`); body.forEach(add); add('\nendobj\n'); };
+  add('%PDF-1.4\n');
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  object(2, `<< /Type /Pages /Count ${jpegs.length} /Kids [${jpegs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`);
+  jpegs.forEach((jpeg, i) => {
+    const n = 3 + i * 3, draw = `${WIDE / 2} 0 0 ${HIGH / 2} 0 0 cm /P Do`;
+    object(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${WIDE / 2} ${HIGH / 2}] /Contents ${n + 1} 0 R /Resources << /XObject << /P ${n + 2} 0 R >> >> >>`);
+    object(n + 1, `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
+    object(n + 2, `<< /Type /XObject /Subtype /Image /Width ${WIDE} /Height ${HIGH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`, jpeg, '\nendstream');
+  });
+  const table = size;
+  add(`xref\n0 ${starts.length}\n0000000000 65535 f \n${starts.slice(1).map((s) => `${String(s).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${starts.length} /Root 1 0 R >>\nstartxref\n${table}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+// ------------------------------------------------------------- the share sheet
+// These open only when pressed. The address holds this one sentence, never a number or a name.
+const SITES = {
+  X: 'https://x.com/intent/post?text=',
+  Bluesky: 'https://bsky.app/intent/compose?text=',
+  Threads: 'https://www.threads.com/intent/post?text=',
+  LinkedIn: 'https://www.linkedin.com/feed/?shareActive=true&text=',
+};
+const postText = `My ${/^\d{4}$/.test(D.range.label) ? D.range.label : 'time'} with Claude Code, compacted. Made with yearcompacted (unofficial)`;
+const anyOwn = built.some((html) => html.includes('data-own="'));
+let ready = null; // the open card as a PNG file, made ahead because sharing has to start right at the click
+let drawing = 0, busy = false;
+$('sites').innerHTML = Object.keys(SITES).map((name) => `<button type="button" data-do="post" data-site="${name}">${name}</button>`).join('');
+
+const say = (text) => { $('said').textContent = text; };
+async function drawCard() {
+  const mine = ++drawing;
+  ready = null;
+  const canvas = picture(idx, $('names').checked);
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `Preview of card ${idx + 1} of ${built.length}`);
+  $('view').replaceChildren(canvas);
+  const blob = await blobOf(canvas, 'image/png');
+  if (mine !== drawing) return; // another card or choice came in between
+  ready = new File([blob], cardName(idx), { type: 'image/png' });
+}
+function openSheet() {
+  $('names').checked = false;
+  $('names-row').hidden = !anyOwn;
+  $('native').hidden = !navigator.canShare?.({ files: [new File(['x'], 'x.png', { type: 'image/png' })] });
+  say('');
+  sheet.showModal();
+  drawCard().catch(() => say("This browser couldn't draw the card."));
+}
+async function copyPicture() {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': ready })]);
+    return true;
+  } catch {
+    return false; // not allowed, or not in this browser
+  }
+}
+const actions = {
+  close: () => sheet.close(),
+  png: () => { save(ready, ready.name); say(`Saved as ${ready.name}`); },
+  copy: async () => say((await copyPicture()) ? 'Picture copied.' : "Couldn't copy it here. Use Save as PNG."),
+  share: () => navigator.share({ files: [ready] }).catch((e) => { if (e.name !== 'AbortError') say("Couldn't share it here. Use Save as PNG."); }),
+  async post(btn) {
+    // Sites can't be handed a picture, so it goes on the clipboard, or else into a file.
+    const copied = await copyPicture();
+    if (!copied) save(ready, ready.name);
+    const name = btn.dataset.site, address = SITES[name] + encodeURIComponent(postText);
+    const tab = open(address, '_blank');
+    if (tab) tab.opener = null;
+    say(`${copied ? 'Picture copied. Paste it into your post' : `Saved as ${ready.name}. Add it to your post`} on ${name}.`);
+    if (tab) return;
+    // Safari blocks a tab that opens after copying, so offer a link to press.
+    const link = Object.assign(document.createElement('a'), { href: address, target: '_blank', rel: 'noopener', textContent: `Open ${name}` });
+    $('said').append(' ', link);
+  },
+  'all-png': () => saveAll('zip', async (canvas, i) => ({ name: cardName(i), bytes: await bytesOf(canvas, 'image/png') }), zip),
+  'all-pdf': () => saveAll('pdf', (canvas) => bytesOf(canvas, 'image/jpeg', 0.95), pdf),
+};
+async function saveAll(ending, convert, join) {
+  const names = $('names').checked, done = [];
+  for (let i = 0; i < built.length; i++) {
+    say(`Drawing card ${i + 1} of ${built.length}`);
+    done.push(await convert(picture(i, names), i));
+  }
+  save(join(done), `${baseName}.${ending}`);
+  say(`Saved all ${built.length} cards${names && anyOwn ? ', with private names,' : ''} as ${baseName}.${ending}`);
+}
+sheet.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button');
+  if (e.target === sheet) return sheet.close(); // the dark area around it
+  if (!btn) return;
+  const all = btn.dataset.do.startsWith('all-');
+  if (all ? busy : btn.dataset.do !== 'close' && !ready) return;
+  if (all) busy = $('names').disabled = true; // the choice holds until the file is saved
+  try {
+    await actions[btn.dataset.do](btn);
+  } catch {
+    say("That didn't work in this browser.");
+  }
+  if (all) busy = $('names').disabled = false;
+});
+$('names').addEventListener('change', () => drawCard().catch(() => say("This browser couldn't draw the card.")));
+
 setPaused(userPaused);
 show(0, true);
 requestAnimationFrame((now) => { lastFrame = now; tick(now); });

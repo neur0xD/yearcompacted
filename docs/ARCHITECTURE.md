@@ -67,10 +67,21 @@ interface, so expect to adjust this now and then.
 - Anything that could name a project, person, client or internal system must be removed in
   `shareable()`. Names are checked against the lists in `src/known.mjs`, so something new is left
   out until it is added there. The tests fail if known private names get through.
+- Pictures of cards leave private names out unless the viewer ticks a box. In a slide, wrap such a
+  name in `own(html, stand-in)`. In a list, give `rank()` a function that returns the stand-in.
+  `pageData()` marks tools, commands and models that aren't well known with `own: true`.
 - The last slide and its summary never use project names, words or connector names.
 - Everything from the data goes through `esc()` before it is put on the page. A content
-  security policy blocks all network access.
+  security policy blocks all network access. The social buttons open a site in a new tab, with one
+  fixed sentence in the address.
 - Pages are written with permissions that keep other users of the computer out (not on Windows).
+
+## Pictures of cards
+
+`picture()` in `src/template.html` lays a copy of the slide out off screen, asks the browser where
+everything landed, and paints that onto a canvas. It only knows what the slides use: backgrounds,
+rounded corners, text and the two blurred circles. If a slide needs something else, such as a
+border or a shadow, add it to `paint()` too. `zip()` and `pdf()` write the files for **Save all cards**.
 
 ## Changing things
 
@@ -81,8 +92,8 @@ there is nothing to show. For example, for a new `slash` field in `pageData()`:
 () => {
   if (!D.slash.length) return null;
   return `<div class="kicker">Slash commands</div>
-    <h2>Your favourite: <span class="accent">${esc(D.slash[0].name)}</span></h2>
-    ${rank(D.slash, (s) => s.count, (s) => s.name, (s) => fmt(s.count))}`;
+    <h2>Your favourite: <span class="accent">${own(esc(D.slash[0].name), 'a command')}</span></h2>
+    ${rank(D.slash, (s) => s.count, (s) => s.name, (s) => fmt(s.count), (s, i) => `Command ${i + 1}`)}`;
 },
 ```
 
