@@ -169,8 +169,9 @@ test('every card becomes a picture, without private names unless asked', options
     for (const d of drawn) assert.ok(d.left >= 0 && d.right <= 1080 && d.y > 0 && d.y < 1920, `card ${i}: ${JSON.stringify(d)}`);
   }
   assert.doesNotMatch(text(hidden), PRIVATE);
-  for (const name of ['Project 1', 'Connector 1', 'Custom tool 1', 'Own script 1', 'Custom model 1', '•••••', 'one project']) assert.ok(text(hidden).includes(name), name);
-  for (const name of ['weather-app', 'forecast', 'github', 'acme_ledger', 'deploy-acme.sh', '2:42am']) assert.ok(text(named).includes(name), name);
+  // Long names are cut off where the card cuts them, which depends on the computer's fonts.
+  for (const name of ['Project 1', 'Connector 1', 'Custom tool 1', 'Own script 1', 'Custom mod', '•••••', 'one project']) assert.ok(text(hidden).includes(name), name);
+  for (const name of ['weather-app', 'forecast', 'github', 'acme_ledger', 'deploy-acme', '2:42am']) assert.ok(text(named).includes(name), name);
   assert.doesNotMatch(text(named), /Tap to continue|Copy summary/);
   assert.match(text(named), new RegExp(`${data.totals.prompts.toLocaleString('en-US')} prompts sent`));
   assert.equal(await page.run('document.querySelector(".copy")'), null, 'nothing is left behind');
@@ -184,7 +185,7 @@ test('long names stay inside the picture', options, () => {
     await page.run(SPY);
     const drawn = await page.run('built.forEach((_, i) => picture(i, true)); drawn');
     for (const x of drawn) assert.ok(x.left >= 0 && x.right <= 1080 && x.y > 0 && x.y < 1920, JSON.stringify(x));
-    assert.ok(drawn.some((x) => x.text.startsWith('averylong') && x.text.endsWith('…')));
+    assert.ok(drawn.some((x) => x.text.startsWith('avery') && x.text.endsWith('…')));
     assert.ok(drawn.some((x) => x.text === '東京タワー😀'));
   });
 });
